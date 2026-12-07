@@ -16,7 +16,7 @@ var ve = /* @__PURE__ */ ((e) => typeof require < "u" ? require : typeof Proxy <
   if (typeof require < "u") return require.apply(this, arguments);
   throw Error('Dynamic require of "' + e + '" is not supported');
 });
-var I = (e, t) => () => {
+var C = (e, t) => () => {
   try {
     return t || e((t = { exports: {} }).exports, t), t.exports;
   } catch (a) {
@@ -39,7 +39,7 @@ var Ar = (e, t, a) => (a = e != null ? Hd(zd(e)) : {}, Yd(
 ));
 
 // src/trace.js
-var Ps = I((Tn) => {
+var Ls = C((Tn) => {
   "use strict";
   var { AsyncLocalStorage: Jd } = ve("async_hooks"), Us = new Jd();
   Tn.run = (e) => Us.run({ t0: Date.now(), marks: [] }, e);
@@ -54,9 +54,9 @@ var Ps = I((Tn) => {
 });
 
 // supa/pgdb.js
-var Oa = I((Tf, Sr) => {
+var Oa = C((Tf, Sr) => {
   "use strict";
-  var Xd = ve("crypto"), { mark: _t } = Ps(), Zd = {
+  var Xd = ve("crypto"), { mark: _t } = Ls(), Zd = {
     increment: (e) => ({ __op: "inc", n: e }),
     serverTimestamp: () => ({ __op: "ts" })
   }, Qd = {
@@ -113,7 +113,7 @@ var Oa = I((Tf, Sr) => {
       n && typeof n == "object" && !n.__op && !Array.isArray(n) && typeof n.__ts != "number" && e[a] && typeof e[a] == "object" && !Array.isArray(e[a]) && typeof e[a].__ts != "number" ? jt(e[a], n) : e[a] = $n(e[a], n);
     return e;
   }
-  var Ls = (e) => {
+  var Ps = (e) => {
     let t = e.lastIndexOf("/");
     return { collection: e.slice(0, t), id: e.slice(t + 1) };
   }, sa = class {
@@ -216,7 +216,7 @@ var Oa = I((Tf, Sr) => {
           (d.has(f) || r(f) && !(n && n.has(f))) && m.push(f);
           continue;
         }
-        let { collection: w, id: h } = Ls(f);
+        let { collection: w, id: h } = Ps(f);
         u.push({ path: f, collection: w, id: h, data: p });
       }
       let l = [];
@@ -283,7 +283,7 @@ var Oa = I((Tf, Sr) => {
     /** Plain overwrite = one atomic upsert statement (1 round trip, no transaction). */
     async set(t, a = {}) {
       if (a.merge) return this.db._one({ type: "set", path: this.path, data: t, merge: !0 });
-      let { collection: n, id: s } = Ls(this.path);
+      let { collection: n, id: s } = Ps(this.path);
       await this.db.sql`insert into public.docs (path, collection, id, data) values (${this.path}, ${n}, ${s}, ${this.db.sql.json(jt({}, nt(t)))}::jsonb)
                       on conflict (path) do update set data = excluded.data`;
     }
@@ -292,7 +292,7 @@ var Oa = I((Tf, Sr) => {
     }
     /** create = one `insert … on conflict do nothing` (1 round trip); no row back → ALREADY_EXISTS. */
     async create(t) {
-      let { collection: a, id: n } = Ls(this.path), s = await this.db.sql`insert into public.docs (path, collection, id, data) values (${this.path}, ${a}, ${n}, ${this.db.sql.json(jt({}, nt(t)))}::jsonb)
+      let { collection: a, id: n } = Ps(this.path), s = await this.db.sql`insert into public.docs (path, collection, id, data) values (${this.path}, ${a}, ${n}, ${this.db.sql.json(jt({}, nt(t)))}::jsonb)
                                 on conflict (path) do nothing returning path`;
       if (_t("create"), !s.length) throw _r(this.path);
     }
@@ -357,7 +357,7 @@ var Oa = I((Tf, Sr) => {
 });
 
 // supa/runtime.js
-var St = I((vf, Tr) => {
+var St = C((vf, Tr) => {
   "use strict";
   var st = { sql: null, db: null, env: {}, fetch: (...e) => fetch(...e) };
   st.configure = ({ sql: e, env: t, fetch: a }) => {
@@ -369,7 +369,7 @@ var St = I((vf, Tr) => {
 });
 
 // supa/shims/functions-https.js
-var z = I(($f, vr) => {
+var z = C(($f, vr) => {
   "use strict";
   var js = class extends Error {
     constructor(t, a, n) {
@@ -386,7 +386,7 @@ var z = I(($f, vr) => {
 });
 
 // supa/shims/functions-v1.js
-var Ir = I((Nf, Nr) => {
+var Cr = C((Nf, Nr) => {
   "use strict";
   var $r = () => {
     let e = () => {
@@ -397,11 +397,11 @@ var Ir = I((Nf, Nr) => {
 });
 
 // supa/shims/firebase-admin.js
-var Ur = I((If, qs) => {
+var Ur = C((Cf, qs) => {
   "use strict";
   var ne = St(), { FieldValue: Mr, AggregateField: su } = Oa(), Rr = () => ne.db;
   Rr.FieldValue = Mr;
-  var ou = new Proxy(Rr, { get: (e, t) => t === "FieldValue" ? Mr : t === "AggregateField" ? su : ne.db[t] && typeof ne.db[t] == "function" ? ne.db[t].bind(ne.db) : e[t] }), Cr = (e) => e && {
+  var ou = new Proxy(Rr, { get: (e, t) => t === "FieldValue" ? Mr : t === "AggregateField" ? su : ne.db[t] && typeof ne.db[t] == "function" ? ne.db[t].bind(ne.db) : e[t] }), Ir = (e) => e && {
     uid: e.id,
     email: e.email || "",
     emailVerified: !!e.email_confirmed_at || !ne.requireVerified(),
@@ -415,12 +415,12 @@ var Ur = I((If, qs) => {
     async getUser(e) {
       let t = await ne.sql`select * from auth.users where id = ${e}::uuid`;
       if (!t.length) throw Er();
-      return Cr(t[0]);
+      return Ir(t[0]);
     },
     async getUserByEmail(e) {
       let t = await ne.sql`select * from auth.users where lower(email) = lower(${e}) limit 1`;
       if (!t.length) throw Er();
-      return Cr(t[0]);
+      return Ir(t[0]);
     },
     async updateUser(e, t) {
       t.displayName !== void 0 && await ne.sql`update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || ${ne.sql.json({ displayName: t.displayName })}::jsonb where id = ${e}::uuid`, t.disabled !== void 0 && (await ne.sql`update auth.users set banned_until = case when ${!!t.disabled}::boolean then 'infinity'::timestamptz else null end where id = ${e}::uuid`, ne.tokenCache && ne.tokenCache.clear());
@@ -452,7 +452,7 @@ var Ur = I((If, qs) => {
 });
 
 // src/staffperm.js
-var Ua = I((Cf, Lr) => {
+var Ua = C((If, Pr) => {
   "use strict";
   var Fs = {
     deposits: ["reviewDeposit", "markDepositProcessing", "refundDeposit", "adminTrxSearch", "paymentAccountHistory"],
@@ -469,9 +469,9 @@ var Ua = I((Cf, Lr) => {
     content: [],
     games: ["adminSyncGames", "adminAgGameRecords"],
     archive: ["adminArchiveStatus", "adminArchiveDay", "adminArchiveDownload", "adminArchiveSearch", "adminBackups"]
-  }, Pr = Object.keys(Fs), Gs = {};
+  }, Lr = Object.keys(Fs), Gs = {};
   for (let [e, t] of Object.entries(Fs)) for (let a of t) (Gs[a] = Gs[a] || []).push(e);
-  var Hs = (e) => e && Array.isArray(e.lim) ? e.lim.filter((t) => Pr.includes(t)) : [];
+  var Hs = (e) => e && Array.isArray(e.lim) ? e.lim.filter((t) => Lr.includes(t)) : [];
   function du(e, t) {
     let a = Gs[t];
     if (!a) return !1;
@@ -482,15 +482,15 @@ var Ua = I((Cf, Lr) => {
     let a = Hs(e), n = String(t).split("/"), s = (...o) => o.some((r) => a.includes(r));
     return n[0] === "paymentMethods" || n[0] === "paymentAccounts" ? s("payments") : n[0] === "banners" || n[0] === "legal" ? s("content") : n[0] === "bonuses" ? s("bonus") : n[0] === "lotteries" ? s("lottery") : n[0] === "games" ? s("games") : n[0] === "settings" && /^ban_/.test(n[1] || "") ? s("content") : n[0] === "settings" && n[1] === "support" ? s("support") : n[0] === "settings" && n[1] === "content" ? s("content", "support", "games") : !1;
   }
-  Lr.exports = { APPS: Fs, KEYS: Pr, staffMay: du, staffMayWrite: uu, limOf: Hs };
+  Pr.exports = { APPS: Fs, KEYS: Lr, staffMay: du, staffMayWrite: uu, limOf: Hs };
 });
 
 // src/util.js
-var x = I((Ef, xr) => {
+var x = C((Ef, xr) => {
   "use strict";
-  var Pa = Ur(), { HttpsError: vt } = z();
-  Pa.apps.length || Pa.initializeApp();
-  var ra = Pa.firestore(), ia = Pa.firestore.FieldValue, lu = "asia-south1", Br = ["main", "winning", "referral", "commission"], mu = ["super", "finance", "support", "content", "payout", "staff"], Tt = (e) => Math.round((Number(e) + Number.EPSILON) * 100) / 100, qt = (e) => new vt("invalid-argument", e);
+  var La = Ur(), { HttpsError: vt } = z();
+  La.apps.length || La.initializeApp();
+  var ra = La.firestore(), ia = La.firestore.FieldValue, lu = "asia-south1", Br = ["main", "winning", "referral", "commission"], mu = ["super", "finance", "support", "content", "payout", "staff"], Tt = (e) => Math.round((Number(e) + Number.EPSILON) * 100) / 100, qt = (e) => new vt("invalid-argument", e);
   function Ks(e) {
     if (!e.auth) throw new vt("unauthenticated", "Please sign in.");
     return e.auth.uid;
@@ -577,7 +577,7 @@ var x = I((Ef, xr) => {
     return e.exists ? e.data() : {};
   }
   xr.exports = {
-    admin: Pa,
+    admin: La,
     db: ra,
     FieldValue: ia,
     HttpsError: vt,
@@ -603,13 +603,13 @@ var x = I((Ef, xr) => {
 });
 
 // src/staffcode.js
-var Vs = I((In) => {
+var Vs = C((Cn) => {
   "use strict";
-  var { onCall: qr } = z(), Ws = x(), jr = St(), { db: zs, HttpsError: ca, REGION: Gr } = Ws, vu = "settings/staffLimits", Fr = /* @__PURE__ */ new Set(["staffCodeStatus", "staffCodeVerify", "bootstrap", "ownerInfo"]), da = /* @__PURE__ */ new Map(), La = { on: !1, exp: 0 };
+  var { onCall: qr } = z(), Ws = x(), jr = St(), { db: zs, HttpsError: ca, REGION: Gr } = Ws, vu = "settings/staffLimits", Fr = /* @__PURE__ */ new Set(["staffCodeStatus", "staffCodeVerify", "bootstrap", "ownerInfo"]), da = /* @__PURE__ */ new Map(), Pa = { on: !1, exp: 0 };
   async function Hr() {
-    if (La.exp > Date.now()) return La.on;
+    if (Pa.exp > Date.now()) return Pa.on;
     let e = await zs.doc(vu).get();
-    return La = { on: !!(e.exists && e.data().code === !0), exp: Date.now() + 3e4 }, La.on;
+    return Pa = { on: !!(e.exists && e.data().code === !0), exp: Date.now() + 3e4 }, Pa.on;
   }
   async function Kr(e) {
     let t = e.token.session_id;
@@ -624,13 +624,13 @@ var Vs = I((In) => {
       throw new ca("permission-denied", "CODE_REQUIRED: \u0987\u09AE\u09C7\u0987\u09B2\u09C7 \u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u0995\u09CB\u09A1 \u09A6\u09BF\u09AF\u09BC\u09C7 \u09B2\u0997\u0987\u09A8 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u0995\u09B0\u09C1\u09A8\u0964");
   }
   var Wr = (e) => !!(e.auth && e.auth.token && e.auth.token.admin === !0);
-  In.staffCodeStatus = qr({ region: Gr }, async (e) => {
+  Cn.staffCodeStatus = qr({ region: Gr }, async (e) => {
     if (!e.auth) throw new ca("unauthenticated", "Sign in first.");
     if (!Wr(e)) return { need: !1, ok: !0 };
     let t = await Hr();
     return { need: t, ok: t ? await Kr(e.auth) : !0, email: e.auth.token.email || "" };
   });
-  In.staffCodeVerify = qr({ region: Gr }, async (e) => {
+  Cn.staffCodeVerify = qr({ region: Gr }, async (e) => {
     if (!e.auth || !Wr(e)) throw new ca("permission-denied", "Admin only.");
     let t = e.auth.token;
     if (!t.session_id) throw new ca("failed-precondition", "\u0986\u09AC\u09BE\u09B0 \u09B2\u0997\u0987\u09A8 \u0995\u09B0\u09C1\u09A8\u0964");
@@ -641,13 +641,13 @@ var Vs = I((In) => {
     if (!n || n.uid !== e.auth.uid || !(n.amr || []).some((o) => o === "otp" || o === "magiclink") || !s) throw new ca("permission-denied", "\u0995\u09CB\u09A1 \u09A0\u09BF\u0995 \u09A8\u09AF\u09BC \u09AC\u09BE \u09AE\u09C7\u09AF\u09BC\u09BE\u09A6 \u09B6\u09C7\u09B7\u0964 \u09A8\u09A4\u09C1\u09A8 \u0995\u09CB\u09A1 \u09A8\u09BF\u09A8\u0964");
     return await zs.doc(`staffOk/${t.session_id}`).set({ uid: e.auth.uid, at: Date.now() }), da.delete(t.session_id), Ws.audit(null, e.auth.uid, "staff_code_ok", { sid: t.session_id.slice(0, 8) }), { ok: !0 };
   });
-  In.__code = { gate: $u, reset: () => {
-    La = { on: !1, exp: 0 }, da.clear();
+  Cn.__code = { gate: $u, reset: () => {
+    Pa = { on: !1, exp: 0 }, da.clear();
   }, FREE: Fr };
 });
 
 // supa/shims/functions-scheduler.js
-var ua = I((Mf, zr) => {
+var ua = C((Mf, zr) => {
   "use strict";
   zr.exports = { onSchedule: (e, t) => {
     let a = typeof e == "function" ? e : t;
@@ -656,13 +656,13 @@ var ua = I((Mf, zr) => {
 });
 
 // src/lotdraw.js
-var En = I((Rf, Xr) => {
+var En = C((Rf, Xr) => {
   "use strict";
-  var Vr = ve("crypto"), Gt = x(), { db: ft, FieldValue: Nu, HttpsError: Ys } = Gt, Cn = (e) => Vr.createHash("sha256").update(String(e)).digest("hex"), Yr = (e, t, a) => parseInt(Cn(`${e}:${t}:${a}`).slice(0, 12), 16) % a;
+  var Vr = ve("crypto"), Gt = x(), { db: ft, FieldValue: Nu, HttpsError: Ys } = Gt, In = (e) => Vr.createHash("sha256").update(String(e)).digest("hex"), Yr = (e, t, a) => parseInt(In(`${e}:${t}:${a}`).slice(0, 12), 16) % a;
   async function Jr(e) {
     let t = ft.doc(`lotteries/${e}/private/seed`), a = await t.get();
     if (a.exists) return a.data();
-    let n = Vr.randomBytes(32).toString("hex"), s = Cn(n);
+    let n = Vr.randomBytes(32).toString("hex"), s = In(n);
     try {
       await t.create({ seed: n, hash: s, at: Date.now() });
     } catch (r) {
@@ -673,7 +673,7 @@ var En = I((Rf, Xr) => {
     let o = await ft.doc(`lotteries/${e}`).get();
     return o.exists && !o.data().seedHash && await ft.doc(`lotteries/${e}`).update({ seedHash: s }), { seed: n, hash: s };
   }
-  async function Iu(e, t) {
+  async function Cu(e, t) {
     if (!(await ft.doc(`lotteries/${e}`).get()).exists) throw new Ys("not-found", "Lottery not found.");
     return await Jr(e), ft.runTransaction(async (n) => {
       let s = ft.doc(`lotteries/${e}`), o = await n.get(s), r = o.data();
@@ -688,19 +688,19 @@ var En = I((Rf, Xr) => {
         winnerTicket: l.number,
         drawnAt: Nu.serverTimestamp(),
         drawSeed: c,
-        seedHash: Cn(c),
+        seedHash: In(c),
         drawCount: u.length,
         drawBy: t === "auto" ? "auto" : "admin"
       }), Gt.bumpStats(n, { lotteryPayout: f }), Gt.audit(n, t === "auto" ? "system" : t, "lottery_drawn", { lotteryId: e, winner: l.uid, prize: f, auto: t === "auto" }), { winnerTicket: l.number, winnerUid: l.uid };
     });
   }
-  Xr.exports = { sha: Cn, pickIndex: Yr, ensureSeed: Jr, drawLottery: Iu };
+  Xr.exports = { sha: In, pickIndex: Yr, ensureSeed: Jr, drawLottery: Cu };
 });
 
 // src/features.js
-var Ft = I((Of, Qr) => {
+var Ft = C((Of, Qr) => {
   "use strict";
-  var Cu = x(), { db: Eu, HttpsError: Du } = Cu, Js = { lottery: !0, bonus: !0, referral: !0, refms: !0, checkin: !0, board: !0, livedraw: !0, chat: !0, whatsapp: !0, histgames: !1, sound: !0, wheel: !0 }, Ba = { at: 0, v: null };
+  var Iu = x(), { db: Eu, HttpsError: Du } = Iu, Js = { lottery: !0, bonus: !0, referral: !0, refms: !0, checkin: !0, board: !0, livedraw: !0, chat: !0, whatsapp: !0, histgames: !1, sound: !0, wheel: !0 }, Ba = { at: 0, v: null };
   async function Zr() {
     if (Ba.v && Date.now() - Ba.at < 15e3) return Ba.v;
     let e = await Eu.doc("settings/content").get(), t = e.exists && e.data().features || {}, a = {};
@@ -718,7 +718,7 @@ var Ft = I((Of, Qr) => {
 });
 
 // src/growth.js
-var ao = I((ae) => {
+var ao = C((ae) => {
   "use strict";
   var { onCall: ke } = z(), { onSchedule: Ou } = ua(), S = x(), Uu = En(), { db: $, FieldValue: Xs, HttpsError: De, REGION: we } = S, G = (e) => {
     let t = Number(e);
@@ -841,7 +841,7 @@ var ao = I((ae) => {
     }), { ok: !0, fee: n };
   });
   var Zs = /* @__PURE__ */ new Map();
-  async function Pu(e) {
+  async function Lu(e) {
     let t = Zs.get(e);
     if (t && t.at > Date.now() - 15e3) return t.v;
     let n = (await $.collection("lotteryTickets").where("lotteryId", "==", e).limit(3e3).get()).docs.map((i) => i.data()).filter((i) => i.status === "active" || i.status === "won").sort((i, c) => G(i.number) - G(c.number)), s = [...new Set(n.map((i) => i.uid))], o = {};
@@ -864,7 +864,7 @@ var ao = I((ae) => {
     let t = S.authUid(e), a = S.str((e.data || {}).lotteryId, { max: 80 }), n = await $.doc(`lotteries/${a}`).get();
     if (!n.exists) throw new De("not-found", "Lottery not found.");
     await ri(a, n.data()) && (n = await $.doc(`lotteries/${a}`).get());
-    let s = n.data(), o = await Pu(a);
+    let s = n.data(), o = await Lu(a);
     return {
       id: a,
       title: s.title || "",
@@ -896,7 +896,7 @@ var ao = I((ae) => {
     await ii();
   });
   ae.lotteryAutoCheck = ke({ region: we }, async (e) => (S.authUid(e), { drawn: await ii() }));
-  var Lu = ["deposit", "withdraw", "account", "game", "other"], Bu = { deposit: "\u09A1\u09BF\u09AA\u09CB\u099C\u09BF\u099F", withdraw: "\u0989\u0987\u09A5\u09A1\u09CD\u09B0", account: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", game: "\u0997\u09C7\u09AE", other: "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF" }, ci = { fetch: (...e) => fetch(...e) };
+  var Pu = ["deposit", "withdraw", "account", "game", "other"], Bu = { deposit: "\u09A1\u09BF\u09AA\u09CB\u099C\u09BF\u099F", withdraw: "\u0989\u0987\u09A5\u09A1\u09CD\u09B0", account: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", game: "\u0997\u09C7\u09AE", other: "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF" }, ci = { fetch: (...e) => fetch(...e) };
   async function Ht(e, t) {
     let a = pt().TELEGRAM_BOT_TOKEN;
     if (!a) return null;
@@ -951,7 +951,7 @@ var ao = I((ae) => {
   }
   ae.supportSend = ke({ region: we }, async (e) => {
     await Ft().requireFeature("chat");
-    let t = S.authUid(e), a = e.data || {}, n = S.str(a.text, { min: 1, max: 1e3, label: "Message" }), s = Lu.includes(a.topic) ? a.topic : "other", o = (await $.doc(`users/${t}`).get()).data() || {}, r = $.doc(`supportThreads/${t}`), i = await r.get(), c = i.exists ? i.data() : {}, d = Math.floor(Date.now() / 36e5), u = c.rateHour === d ? G(c.rateCount) : 0;
+    let t = S.authUid(e), a = e.data || {}, n = S.str(a.text, { min: 1, max: 1e3, label: "Message" }), s = Pu.includes(a.topic) ? a.topic : "other", o = (await $.doc(`users/${t}`).get()).data() || {}, r = $.doc(`supportThreads/${t}`), i = await r.get(), c = i.exists ? i.data() : {}, d = Math.floor(Date.now() / 36e5), u = c.rateHour === d ? G(c.rateCount) : 0;
     if (u >= 30) throw new De("resource-exhausted", "\u0985\u09A8\u09C7\u0995 \u09AE\u09C7\u09B8\u09C7\u099C \u09AA\u09BE\u09A0\u09BF\u09AF\u09BC\u09C7\u099B\u09C7\u09A8, \u098F\u0995\u099F\u09C1 \u09AA\u09B0\u09C7 \u0986\u09AC\u09BE\u09B0 \u09B2\u09BF\u0996\u09C1\u09A8\u0964");
     i.exists || await r.set({ uid: t, username: o.username || "", createdAt: Date.now(), unreadUser: 0, unreadStaff: 0 }), await r.set({ rateHour: d, rateCount: u + 1, topic: s, username: o.username || "" }, { merge: !0 }), await Mn(t, "user", n, { topic: s });
     let m = null;
@@ -1133,9 +1133,9 @@ ${m ? `\u{1F916} \u09AC\u099F FAQ \u09A5\u09C7\u0995\u09C7 \u0989\u09A4\u09CD\u0
 });
 
 // src/tgadmin.js
-var ja = I((Wt) => {
+var ja = C((Wt) => {
   "use strict";
-  var { onCall: Pn } = z(), ot = x(), { db: Q, admin: pi, HttpsError: Kt, REGION: Ln } = ot, Ve = () => globalThis.__ENV || process.env, wi = { fetch: (...e) => fetch(...e) }, no = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, fi = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10), so = (e) => {
+  var { onCall: Ln } = z(), ot = x(), { db: Q, admin: pi, HttpsError: Kt, REGION: Pn } = ot, Ve = () => globalThis.__ENV || process.env, wi = { fetch: (...e) => fetch(...e) }, no = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, fi = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10), so = (e) => {
     let t = String(e || "");
     return t.length > 7 ? t.slice(0, 3) + "xxxx" + t.slice(-3) : t;
   }, On = (e) => "\u09F3" + Number(e || 0).toLocaleString("en-IN"), ce = (e) => String(e ?? "").replace(/[&<>]/g, (t) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[t]), ma = () => !!(Ve().TELEGRAM_ADMIN_BOT_TOKEN && Ve().TELEGRAM_ADMIN_CHAT_ID);
@@ -1216,7 +1216,7 @@ ${ce(a.username || "")} \xB7 <b>${On(a.net || a.amount)}</b> \u09AA\u09BE\u09A0\
       }
     return null;
   }
-  Wt.adminTgLinkCode = Pn({ region: Ln }, async (e) => {
+  Wt.adminTgLinkCode = Ln({ region: Pn }, async (e) => {
     let t = ot.authUid(e);
     if (e.auth.token.admin !== !0 || e.auth.token.role === "payout") throw new Kt("permission-denied", "\u09B6\u09C1\u09A7\u09C1 \u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8\u09B0\u09BE \u099F\u09C7\u09B2\u09BF\u0997\u09CD\u09B0\u09BE\u09AE \u09B2\u09BF\u0982\u0995 \u0995\u09B0\u09A4\u09C7 \u09AA\u09BE\u09B0\u09AC\u09C7\u09A8\u0964");
     let a = String(1e5 + Math.floor(Math.random() * 9e5));
@@ -1224,7 +1224,7 @@ ${ce(a.username || "")} \xB7 <b>${On(a.net || a.amount)}</b> \u09AA\u09BE\u09A0\
     let n = await Q.doc(`users/${t}`).get();
     return { code: a, linked: !!(n.exists && n.data().tgAdminId), bot: Ve().TELEGRAM_ADMIN_BOT_NAME || "" };
   });
-  Wt.adminTgUnlink = Pn({ region: Ln }, async (e) => {
+  Wt.adminTgUnlink = Ln({ region: Pn }, async (e) => {
     let t = ot.authUid(e);
     if (e.auth.token.admin !== !0) throw new Kt("permission-denied", "Not allowed.");
     let a = typeof (e.data || {}).uid == "string" && e.data.uid ? e.data.uid : t;
@@ -1232,7 +1232,7 @@ ${ce(a.username || "")} \xB7 <b>${On(a.net || a.amount)}</b> \u09AA\u09BE\u09A0\
     let n = await Q.doc(`users/${a}`).get(), s = n.exists ? n.data().tgAdminId : "";
     return s && await Q.doc(`tgAdmins/${s}`).delete(), await Q.doc(`users/${a}`).set({ tgAdminId: "" }, { merge: !0 }), ot.audit(null, t, "tg_unlinked", { uid: a }), { ok: !0 };
   });
-  Wt.adminTgSetup = Pn({ region: Ln }, async (e) => {
+  Wt.adminTgSetup = Ln({ region: Pn }, async (e) => {
     let t = await $t().__ctl.requireOwner(e), a = Ve(), n = ["TELEGRAM_ADMIN_BOT_TOKEN", "TELEGRAM_ADMIN_CHAT_ID", "TELEGRAM_ADMIN_WEBHOOK_SECRET"].filter((c) => !a[c]);
     if (n.length) throw new Kt("failed-precondition", "Supabase Secrets \u098F \u09A8\u09C7\u0987: " + n.join(", "));
     let s = (a.SUPABASE_URL || "").replace(/\/+$/, ""), o = await wt("setWebhook", { url: `${s}/functions/v1/api/tgadmin`, secret_token: a.TELEGRAM_ADMIN_WEBHOOK_SECRET, allowed_updates: ["message", "callback_query"] });
@@ -1242,7 +1242,7 @@ ${ce(a.username || "")} \xB7 <b>${On(a.net || a.amount)}</b> \u09AA\u09BE\u09A0\
     let i = await Q.collection("tgAdmins").limit(50).get();
     return ot.audit(null, t, "tg_setup", {}), { ok: !0, linked: i.size };
   });
-  Wt.adminTgStatus = Pn({ region: Ln }, async (e) => {
+  Wt.adminTgStatus = Ln({ region: Pn }, async (e) => {
     ot.requireRole(e, ["super"]);
     let t = await Q.collection("tgAdmins").limit(50).get();
     return { configured: ma(), webhookSecret: !!Ve().TELEGRAM_ADMIN_WEBHOOK_SECRET, linked: t.docs.map((a) => ({ tgId: a.id, uid: a.data().uid, name: a.data().name || "" })) };
@@ -1335,7 +1335,7 @@ ${ce(a.username || "")} \xB7 <b>${On(a.net || a.amount)}</b> \u09AA\u09BE\u09A0\
 });
 
 // src/adminctl.js
-var $t = I((Nt) => {
+var $t = C((Nt) => {
   "use strict";
   var { onCall: fa } = z(), de = x(), { db: Be, admin: xn, FieldValue: bi, HttpsError: qa, REGION: pa } = de, ht = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, io = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10), Ai = "settings/owner", ki = "settings/staffLimits";
   async function wa() {
@@ -1493,9 +1493,9 @@ IP: ${n || "-"}
 });
 
 // src/auth.js
-var vi = I((Ha) => {
+var vi = C((Ha) => {
   "use strict";
-  var rl = Ir(), { onCall: Ti } = z(), he = x(), { db: xe, admin: co, FieldValue: zt, HttpsError: uo, REGION: lo } = he, Si = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", il = () => Array.from({ length: 8 }, () => Si[ve("crypto").randomInt(0, Si.length)]).join("");
+  var rl = Cr(), { onCall: Ti } = z(), he = x(), { db: xe, admin: co, FieldValue: zt, HttpsError: uo, REGION: lo } = he, Si = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", il = () => Array.from({ length: 8 }, () => Si[ve("crypto").randomInt(0, Si.length)]).join("");
   async function qn(e, t = "", a = "") {
     let n = xe.doc(`users/${e}`);
     if ((await n.get()).exists) return;
@@ -1588,40 +1588,40 @@ var vi = I((Ha) => {
 });
 
 // src/payrot.js
-var po = I((xf, Ei) => {
+var po = C((xf, Ei) => {
   "use strict";
-  var Vt = x(), { db: Ka } = Vt, Ni = 864e5, cl = 25e3, Ii = 30, P = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, mo = (e) => new Date(e + 6 * 36e5).toISOString().slice(0, 10), Yt = (e) => P(e.cycleLimit) > 0, Gn = (e) => P(e.cycleReceived), fo = (e) => P(e.cycleReserved), Ci = (e) => Yt(e) ? Math.max(0, Vt.round2(P(e.cycleLimit) - Gn(e) - fo(e))) : 1 / 0, $i = (e, t) => P(e.priority) - P(t.priority) || P(e.lastActivatedAt) - P(t.lastActivatedAt) || P(e.createdAt) - P(t.createdAt) || String(e.id).localeCompare(String(t.id));
+  var Vt = x(), { db: Ka } = Vt, Ni = 864e5, cl = 25e3, Ci = 30, L = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, mo = (e) => new Date(e + 6 * 36e5).toISOString().slice(0, 10), Yt = (e) => L(e.cycleLimit) > 0, Gn = (e) => L(e.cycleReceived), fo = (e) => L(e.cycleReserved), Ii = (e) => Yt(e) ? Math.max(0, Vt.round2(L(e.cycleLimit) - Gn(e) - fo(e))) : 1 / 0, $i = (e, t) => L(e.priority) - L(t.priority) || L(e.lastActivatedAt) - L(t.lastActivatedAt) || L(e.createdAt) - L(t.createdAt) || String(e.id).localeCompare(String(t.id));
   function dl(e, t = {}) {
     return {
       accountId: e.id,
       methodId: e.methodId,
-      cycleNo: P(e.cycleNo) || 1,
+      cycleNo: L(e.cycleNo) || 1,
       receivedAmount: Gn(e),
-      limit: P(e.cycleLimit),
-      activatedAt: P(e.lastActivatedAt),
-      limitReachedAt: P(e.limitReachedAt),
-      cooldownStartedAt: P(e.cooldownStartedAt),
-      cooldownEndsAt: P(e.cooldownUntil),
+      limit: L(e.cycleLimit),
+      activatedAt: L(e.lastActivatedAt),
+      limitReachedAt: L(e.limitReachedAt),
+      cooldownStartedAt: L(e.cooldownStartedAt),
+      cooldownEndsAt: L(e.cooldownUntil),
       ...t
     };
   }
   async function ul(e, t, a = {}) {
-    let n = a.now || Date.now(), s = Math.max(1, P(a.min) || 1), o = await e.get(Ka.doc(`paymentMethods/${t}`)), r = await e.get(Ka.collection("paymentAccounts").where("methodId", "==", t)), i = o.exists ? o.data() : null, c = !i || i.autoRotation !== !1, u = (r.docs.length ? await e.getAll(...r.docs.map((y) => y.ref)) : []).filter((y) => y.exists).map((y) => ({ id: y.id, ref: y.ref, ...y.data() })), m = /* @__PURE__ */ new Map(), l = [], f = (y) => u.find((A) => A.id === y), p = (y, A) => {
+    let n = a.now || Date.now(), s = Math.max(1, L(a.min) || 1), o = await e.get(Ka.doc(`paymentMethods/${t}`)), r = await e.get(Ka.collection("paymentAccounts").where("methodId", "==", t)), i = o.exists ? o.data() : null, c = !i || i.autoRotation !== !1, u = (r.docs.length ? await e.getAll(...r.docs.map((y) => y.ref)) : []).filter((y) => y.exists).map((y) => ({ id: y.id, ref: y.ref, ...y.data() })), m = /* @__PURE__ */ new Map(), l = [], f = (y) => u.find((A) => A.id === y), p = (y, A) => {
       Object.assign(y, A), m.set(y.id, { ...m.get(y.id) || {}, ...A });
     }, w = (y, A) => {
-      e.set(Ka.doc(`paymentCycles/${y.id}_${P(y.cycleNo) || 1}`), dl(y, { endReason: A, closedAt: n }), { merge: !0 });
+      e.set(Ka.doc(`paymentCycles/${y.id}_${L(y.cycleNo) || 1}`), dl(y, { endReason: A, closedAt: n }), { merge: !0 });
     }, h = a.settle;
     if (h) {
       let y = f(h.accountId);
       if (y) {
         let A = {};
-        Yt(y) && (A.cycleReserved = Math.max(0, Vt.round2(fo(y) - h.amount)), h.outcome === "approve" && (A.cycleReceived = Vt.round2(Gn(y) + h.amount))), h.outcome === "release" && (y.usedTodayKey === mo(n) && (A.usedToday = Math.max(0, Vt.round2(P(y.usedToday) - h.amount))), y.usedMonthKey === mo(n).slice(0, 7) && (A.usedMonth = Math.max(0, Vt.round2(P(y.usedMonth) - h.amount))), A.totalCollected = Math.max(0, Vt.round2(P(y.totalCollected) - h.amount)), A.totalDeposits = Math.max(0, P(y.totalDeposits) - 1)), p(y, A);
+        Yt(y) && (A.cycleReserved = Math.max(0, Vt.round2(fo(y) - h.amount)), h.outcome === "approve" && (A.cycleReceived = Vt.round2(Gn(y) + h.amount))), h.outcome === "release" && (y.usedTodayKey === mo(n) && (A.usedToday = Math.max(0, Vt.round2(L(y.usedToday) - h.amount))), y.usedMonthKey === mo(n).slice(0, 7) && (A.usedMonth = Math.max(0, Vt.round2(L(y.usedMonth) - h.amount))), A.totalCollected = Math.max(0, Vt.round2(L(y.totalCollected) - h.amount)), A.totalDeposits = Math.max(0, L(y.totalDeposits) - 1)), p(y, A);
       }
     }
     let g = a.force || {};
     if (g.reset) {
       let y = f(g.reset);
-      y && (w(y, "manual_reset"), p(y, { cycleReceived: 0, cycleNo: (P(y.cycleNo) || 1) + 1, limitReachedAt: 0, cooldownStartedAt: 0, cooldownUntil: 0, ...y.status === "cooldown" ? { status: "standby" } : {} }));
+      y && (w(y, "manual_reset"), p(y, { cycleReceived: 0, cycleNo: (L(y.cycleNo) || 1) + 1, limitReachedAt: 0, cooldownStartedAt: 0, cooldownUntil: 0, ...y.status === "cooldown" ? { status: "standby" } : {} }));
     }
     if (g.pause) {
       let y = f(g.pause);
@@ -1639,18 +1639,18 @@ var po = I((xf, Ei) => {
       }
     }
     for (let y of u)
-      Yt(y) && y.status === "cooldown" && P(y.cooldownUntil) && P(y.cooldownUntil) <= n && (e.set(Ka.doc(`paymentCycles/${y.id}_${P(y.cycleNo) || 1}`), { completedAt: n, endReason: "cooldown_ended" }, { merge: !0 }), p(y, { status: "standby", cycleReceived: 0, cycleNo: (P(y.cycleNo) || 1) + 1, limitReachedAt: 0, cooldownStartedAt: 0, cooldownUntil: 0 }));
+      Yt(y) && y.status === "cooldown" && L(y.cooldownUntil) && L(y.cooldownUntil) <= n && (e.set(Ka.doc(`paymentCycles/${y.id}_${L(y.cycleNo) || 1}`), { completedAt: n, endReason: "cooldown_ended" }, { merge: !0 }), p(y, { status: "standby", cycleReceived: 0, cycleNo: (L(y.cycleNo) || 1) + 1, limitReachedAt: 0, cooldownStartedAt: 0, cooldownUntil: 0 }));
     let T = "", _ = "";
     if (c) {
       for (let k of u)
-        if (Yt(k) && k.status === "active" && (T = T || k.id, P(k.cycleLimit) - Gn(k) < s && fo(k) <= 0)) {
-          let N = P(k.cooldownDays) > 0 ? P(k.cooldownDays) : Ii;
+        if (Yt(k) && k.status === "active" && (T = T || k.id, L(k.cycleLimit) - Gn(k) < s && fo(k) <= 0)) {
+          let N = L(k.cooldownDays) > 0 ? L(k.cooldownDays) : Ci;
           p(k, { status: "cooldown", limitReachedAt: n, cooldownStartedAt: n, cooldownUntil: n + N * Ni }), w(k, "limit_reached"), _ = _ || k.id;
         }
-      let y = u.filter(Yt), A = y.filter((k) => k.status === "active").sort((k, N) => P(N.lastActivatedAt) - P(k.lastActivatedAt) || $i(k, N));
+      let y = u.filter(Yt), A = y.filter((k) => k.status === "active").sort((k, N) => L(N.lastActivatedAt) - L(k.lastActivatedAt) || $i(k, N));
       for (let k of A.slice(1)) p(k, { status: "standby" });
       if (!A.length) {
-        let k = y.filter((N) => N.status === "standby" && Ci(N) >= s).sort($i)[0];
+        let k = y.filter((N) => N.status === "standby" && Ii(N) >= s).sort($i)[0];
         k ? (p(k, { status: "active", lastActivatedAt: n }), l.push({ old: _ || T, next: k.id, reason: _ ? "limit_reached" : a.reason || "no_active" })) : _ && l.push({ old: _, next: "", reason: "limit_reached_no_standby" });
       }
     }
@@ -1659,11 +1659,11 @@ var po = I((xf, Ei) => {
       !y.next && !y.old || e.set(Ka.collection("paymentRotationLogs").doc(), { methodId: t, oldAccountId: y.old || "", newAccountId: y.next || "", reason: y.reason, at: n });
     return { changed: [...m.keys()], activated: (l.find((y) => y.next) || {}).next || null, accounts: u };
   }
-  Ei.exports = { rotateTx: ul, cycleOn: Yt, room: Ci, n0: P, dayKey: mo, DAY: Ni, DEFAULT_LIMIT: cl, DEFAULT_COOLDOWN_DAYS: Ii };
+  Ei.exports = { rotateTx: ul, cycleOn: Yt, room: Ii, n0: L, dayKey: mo, DAY: Ni, DEFAULT_LIMIT: cl, DEFAULT_COOLDOWN_DAYS: Ci };
 });
 
 // src/storage.js
-var ha = I((Kn, xi) => {
+var ha = C((Kn, xi) => {
   "use strict";
   var { onCall: go } = z(), Me = x(), { HttpsError: Jt, REGION: yo } = Me, ll = () => globalThis.__ENV || process.env, Di = () => {
     let e = ll(), a = { endpoint: String(e.S3_ENDPOINT || "").replace(/\/+$/, ""), bucket: String(e.S3_BUCKET || ""), key: String(e.S3_ACCESS_KEY_ID || ""), secret: String(e.S3_SECRET_ACCESS_KEY || ""), region: String(e.S3_REGION || "auto") };
@@ -1698,7 +1698,7 @@ var ha = I((Kn, xi) => {
     } catch {
     }
   }
-  var Ao = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, Hn = 3 * 1024 * 1024, Pi = 600 * 1024, Li = (e) => typeof e == "string" && e.length <= 220 && /^[A-Za-z0-9_\-/.]+$/.test(e) && !e.includes("..") && !e.startsWith("/");
+  var Ao = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, Hn = 3 * 1024 * 1024, Li = 600 * 1024, Pi = (e) => typeof e == "string" && e.length <= 220 && /^[A-Za-z0-9_\-/.]+$/.test(e) && !e.includes("..") && !e.startsWith("/");
   async function fl(e) {
     let t = await Oi(e);
     if (!t.exists) throw new Jt("failed-precondition", "The screenshot upload was not found. Please upload again.");
@@ -1731,7 +1731,7 @@ var ha = I((Kn, xi) => {
     if (!o) throw Me.bad("Only JPG, PNG or WEBP images.");
     let r = Number(a.size) || 0;
     if (r <= 0 || r > Hn) throw Me.bad("Image must be under 3 MB.");
-    if (a.kind === "avatar" && r > Pi) throw Me.bad("\u099B\u09AC\u09BF \u09EC\u09E6\u09E6 KB-\u098F\u09B0 \u0995\u09AE \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7\u0964");
+    if (a.kind === "avatar" && r > Li) throw Me.bad("\u099B\u09AC\u09BF \u09EC\u09E6\u09E6 KB-\u098F\u09B0 \u0995\u09AE \u09B9\u09A4\u09C7 \u09B9\u09AC\u09C7\u0964");
     let i = Math.random().toString(36).slice(2, 10), c = Date.now(), d;
     if (a.kind === "deposit") d = `deposits/${t}/${c}-${i}.${o}`;
     else if (a.kind === "payout") {
@@ -1748,17 +1748,17 @@ var ha = I((Kn, xi) => {
   });
   Kn.storageViewUrl = go({ region: yo }, async (e) => {
     let t = e.data && e.data.key;
-    if (!Li(t)) throw Me.bad("Invalid file.");
+    if (!Pi(t)) throw Me.bad("Invalid file.");
     if (!await pl(e, t)) throw new Jt("permission-denied", "You cannot view this file.");
     return { url: await za("GET", t, { expires: 300 }), expiresIn: 300 };
   });
-  xi.exports.helpers = { presign: za, headObject: Oi, deleteObject: Ui, verifyImage: fl, configured: bo, safeKey: Li, MAX_BYTES: Hn, AVATAR_MAX: Pi };
+  xi.exports.helpers = { presign: za, headObject: Oi, deleteObject: Ui, verifyImage: fl, configured: bo, safeKey: Pi, MAX_BYTES: Hn, AVATAR_MAX: Li };
 });
 
 // src/wdcore.js
-var ko = I((jf, ji) => {
+var ko = C((jf, ji) => {
   "use strict";
-  var It = x(), { db: wl, FieldValue: hl } = It, Ct = (e) => Number.isFinite(Number(e)) ? Number(e) : 0;
+  var Ct = x(), { db: wl, FieldValue: hl } = Ct, It = (e) => Number.isFinite(Number(e)) ? Number(e) : 0;
   function gl(e = Date.now()) {
     let t = new Date(e + 216e5);
     return t.setUTCHours(0, 0, 0, 0), new Date(t.getTime() - 6 * 36e5);
@@ -1767,26 +1767,26 @@ var ko = I((jf, ji) => {
     let t = e && e.withdraw || {};
     return {
       enabled: t.enabled !== !1,
-      min: Ct(t.min),
-      max: Ct(t.max),
-      feePct: Ct(t.feePct),
-      feeFlat: Ct(t.feeFlat),
+      min: It(t.min),
+      max: It(t.max),
+      feePct: It(t.feePct),
+      feeFlat: It(t.feeFlat),
       allowedBuckets: Array.isArray(t.allowedBuckets) && t.allowedBuckets.length ? t.allowedBuckets : ["winning", "referral", "commission"],
-      dailyLimit: Ct(t.dailyLimit),
-      dailyCount: Ct(t.dailyCount),
-      maxPending: Ct(t.maxPending) || 3,
+      dailyLimit: It(t.dailyLimit),
+      dailyCount: It(t.dailyCount),
+      maxPending: It(t.maxPending) || 3,
       processingText: typeof t.processingText == "string" ? t.processingText : "",
       notice: typeof t.notice == "string" ? t.notice : ""
     };
   }
   function bl(e, t, a, n, s, o, r = {}) {
-    e.update(t, { status: n ? "approved" : "rejected", stage: n ? "done" : "rejected", note: o, reviewedAt: hl.serverTimestamp(), reviewedBy: s, ...r }), n ? (It.notify(e, a.uid, "Withdrawal approved", `${a.net} has been sent to ${a.accountNumber}.`, "withdraw"), It.ledger(e, { uid: a.uid, type: "withdraw", direction: "out", amount: 0, bucket: a.bucket, note: `Paid ${a.net} (fee ${a.fee})`, ref: t.id }), It.bumpStats(e, { totalWithdrawals: a.amount, feesCollected: a.fee, withdrawCount: 1, pendingWithdrawals: -1 })) : (It.applyDelta(e, wl.doc(`users/${a.uid}`), a.plan && Object.keys(a.plan).length ? a.plan : { [a.bucket]: a.amount }), It.ledger(e, { uid: a.uid, type: "withdraw_refund", direction: "in", amount: a.amount, bucket: a.bucket, note: "Withdrawal rejected", ref: t.id }), It.notify(e, a.uid, "Withdrawal rejected", o || "Your withdrawal was rejected and the amount was returned.", "withdraw"), It.bumpStats(e, { pendingWithdrawals: -1 }));
+    e.update(t, { status: n ? "approved" : "rejected", stage: n ? "done" : "rejected", note: o, reviewedAt: hl.serverTimestamp(), reviewedBy: s, ...r }), n ? (Ct.notify(e, a.uid, "Withdrawal approved", `${a.net} has been sent to ${a.accountNumber}.`, "withdraw"), Ct.ledger(e, { uid: a.uid, type: "withdraw", direction: "out", amount: 0, bucket: a.bucket, note: `Paid ${a.net} (fee ${a.fee})`, ref: t.id }), Ct.bumpStats(e, { totalWithdrawals: a.amount, feesCollected: a.fee, withdrawCount: 1, pendingWithdrawals: -1 })) : (Ct.applyDelta(e, wl.doc(`users/${a.uid}`), a.plan && Object.keys(a.plan).length ? a.plan : { [a.bucket]: a.amount }), Ct.ledger(e, { uid: a.uid, type: "withdraw_refund", direction: "in", amount: a.amount, bucket: a.bucket, note: "Withdrawal rejected", ref: t.id }), Ct.notify(e, a.uid, "Withdrawal rejected", o || "Your withdrawal was rejected and the amount was returned.", "withdraw"), Ct.bumpStats(e, { pendingWithdrawals: -1 }));
   }
-  ji.exports = { n0: Ct, startOfDhakaDay: gl, withdrawSettings: yl, finalize: bl };
+  ji.exports = { n0: It, startOfDhakaDay: gl, withdrawSettings: yl, finalize: bl };
 });
 
 // src/wallet.js
-var qi = I((yt) => {
+var qi = C((yt) => {
   "use strict";
   var { onCall: Et } = z(), b = x(), { db: R, admin: Al, FieldValue: gt, HttpsError: Z, REGION: Dt } = b, Va = po(), ga = () => $t().__ctl, kl = () => ja().__tga, Vn = async (e) => {
     try {
@@ -2030,7 +2030,7 @@ var qi = I((yt) => {
 });
 
 // supa/shims/functions-firestore.js
-var Fi = I((Gf, Gi) => {
+var Fi = C((Gf, Gi) => {
   "use strict";
   Gi.exports = { onDocumentCreated: (e, t) => {
     let a = typeof e == "function" ? e : t;
@@ -2039,7 +2039,7 @@ var Fi = I((Gf, Gi) => {
 });
 
 // src/admin.js
-var Hi = I((ya) => {
+var Hi = C((ya) => {
   "use strict";
   var { onCall: Jn } = z(), { onDocumentCreated: _l } = Fi(), j = x(), { db: Ye, admin: Xt, FieldValue: Sl, HttpsError: Ya, REGION: Ja } = j, Yn = () => $t().__ctl;
   ya.adminAdjustBalance = Jn({ region: Ja }, async (e) => {
@@ -2111,7 +2111,7 @@ var Hi = I((ya) => {
 });
 
 // src/math.js
-var Vi = I((Hf, zi) => {
+var Vi = C((Hf, zi) => {
   "use strict";
   var Ki = ve("crypto"), To = {
     rtp: 0.96,
@@ -2155,11 +2155,11 @@ var Vi = I((Hf, zi) => {
     for (let a = 0; a < e; a++) t.push(Ki.randomInt(0, 2));
     return { path: t, slot: t.reduce((a, n) => a + n, 0) };
   }
-  function Il(e) {
+  function Cl(e) {
     let t = e.reduce((a, n) => a + n.weight, 0);
     return e.reduce((a, n) => a + n.mult * n.weight, 0) / t;
   }
-  function Cl(e) {
+  function Il(e) {
     let t = e.reduce((n, s) => n + s.weight, 0), a = vo() * t;
     for (let n = 0; n < e.length; n++)
       if (a -= e[n].weight, a < 0) return n;
@@ -2182,8 +2182,8 @@ var Vi = I((Hf, zi) => {
     plinkoTable: Wi,
     plinkoRtp: $l,
     plinkoDrop: Nl,
-    wheelRtp: Il,
-    wheelSpin: Cl,
+    wheelRtp: Cl,
+    wheelSpin: Il,
     rocketCrashPoint: El,
     rocketMultiplierAt: Dl,
     rocketCrashTimeMs: Ml,
@@ -2193,20 +2193,20 @@ var Vi = I((Hf, zi) => {
 });
 
 // src/games.js
-var Ji = I((Zt) => {
+var Ji = C((Zt) => {
   "use strict";
   var { onCall: ba } = z(), H = x(), Je = Vi(), { db: ue, FieldValue: No, HttpsError: Xn, REGION: Aa } = H;
   async function Zn() {
     let e = await ue.doc("settings/games").get();
     return Je.mergeConfig(e.exists ? e.data() : {});
   }
-  function Io(e, t, a) {
+  function Co(e, t, a) {
     let n = e[t];
     if (!n.enabled) throw new Xn("failed-precondition", "This game is currently disabled.");
     if (e.rtp > Je.MAX_RTP) throw new Xn("failed-precondition", "Game configuration is invalid.");
     if (a < n.minBet || a > n.maxBet) throw H.bad(`Bet must be between ${n.minBet} and ${n.maxBet}.`);
   }
-  function Co(e, t, a, n, s, o, r) {
+  function Io(e, t, a, n, s, o, r) {
     let i = H.planDebit(a.balances, s, ["main", "winning"]), c = {};
     for (let [d, u] of Object.entries(i)) c[d] = -u;
     H.applyDelta(e, t, c), H.ledger(e, { uid: n, type: "bet", direction: "out", amount: s, bucket: Object.keys(i)[0], note: o, ref: r }), H.bumpStats(e, { betVolume: s });
@@ -2225,33 +2225,33 @@ var Ji = I((Zt) => {
   });
   Zt.playPlinko = ba({ region: Aa }, async (e) => {
     let t = H.requireVerified(e), a = e.data || {}, n = await Zn(), s = H.amountOf(a.bet, { label: "Bet" });
-    Io(n, "plinko", s);
+    Co(n, "plinko", s);
     let o = Number(a.rows), r = String(a.risk);
     if (!n.plinko.rows.includes(o) || !["low", "medium", "high"].includes(r)) throw H.bad("Invalid Plinko settings.");
     let i = Je.plinkoTable(o, r, n.rtp, n.plinko.maxMultiplier), c = Je.plinkoDrop(o), d = i[c.slot], u = H.round2(s * d), m = ue.collection("gameHistory").doc();
     return await ue.runTransaction(async (l) => {
       let f = ue.doc(`users/${t}`), p = await l.get(f);
-      H.assertActive(p.data()), Co(l, f, p.data(), t, s, "plinko", m.id), Eo(l, f, t, u, "plinko", m.id), l.set(m, { uid: t, game: "plinko", bet: s, payout: u, multiplier: d, status: "settled", detail: { rows: o, risk: r, path: c.path, slot: c.slot }, at: No.serverTimestamp() });
+      H.assertActive(p.data()), Io(l, f, p.data(), t, s, "plinko", m.id), Eo(l, f, t, u, "plinko", m.id), l.set(m, { uid: t, game: "plinko", bet: s, payout: u, multiplier: d, status: "settled", detail: { rows: o, risk: r, path: c.path, slot: c.slot }, at: No.serverTimestamp() });
     }), { path: c.path, slot: c.slot, multiplier: d, payout: u, historyId: m.id };
   });
   Zt.playWheel = ba({ region: Aa }, async (e) => {
     let t = H.requireVerified(e), a = e.data || {}, n = await Zn(), s = H.amountOf(a.bet, { label: "Bet" });
-    Io(n, "wheel", s);
+    Co(n, "wheel", s);
     let o = n.wheel.segments;
     if (!Array.isArray(o) || o.length < 2 || Je.wheelRtp(o) > Je.MAX_RTP) throw new Xn("failed-precondition", "Wheel configuration is invalid.");
     let r = Je.wheelSpin(o), i = o[r].mult, c = H.round2(s * i), d = ue.collection("gameHistory").doc();
     return await ue.runTransaction(async (u) => {
       let m = ue.doc(`users/${t}`), l = await u.get(m);
-      H.assertActive(l.data()), Co(u, m, l.data(), t, s, "wheel", d.id), Eo(u, m, t, c, "wheel", d.id), u.set(d, { uid: t, game: "wheel", bet: s, payout: c, multiplier: i, status: "settled", detail: { segment: r, label: o[r].label }, at: No.serverTimestamp() });
+      H.assertActive(l.data()), Io(u, m, l.data(), t, s, "wheel", d.id), Eo(u, m, t, c, "wheel", d.id), u.set(d, { uid: t, game: "wheel", bet: s, payout: c, multiplier: i, status: "settled", detail: { segment: r, label: o[r].label }, at: No.serverTimestamp() });
     }), { segment: r, label: o[r].label, multiplier: i, payout: c, historyId: d.id };
   });
   Zt.rocketStart = ba({ region: Aa }, async (e) => {
     let t = H.requireVerified(e), a = e.data || {}, n = await Zn(), s = H.amountOf(a.bet, { label: "Bet" });
-    Io(n, "rocket", s);
+    Co(n, "rocket", s);
     let o = Je.rocketCrashPoint(n.rtp, n.rocket.maxMultiplier), r = ue.collection("rocketRounds").doc().id, i = Date.now();
     return await ue.runTransaction(async (c) => {
       let d = ue.doc(`users/${t}`), u = await c.get(d);
-      H.assertActive(u.data()), Co(c, d, u.data(), t, s, "rocket", r), c.set(ue.doc(`rocketRounds/${r}`), { uid: t, bet: s, startedAt: i, status: "running", growth: n.rocket.growth }), c.set(ue.doc(`rocketSecrets/${r}`), { crash: o }), c.set(ue.doc(`gameHistory/${r}`), { uid: t, game: "rocket", bet: s, payout: 0, multiplier: 0, status: "running", detail: {}, at: No.serverTimestamp() });
+      H.assertActive(u.data()), Io(c, d, u.data(), t, s, "rocket", r), c.set(ue.doc(`rocketRounds/${r}`), { uid: t, bet: s, startedAt: i, status: "running", growth: n.rocket.growth }), c.set(ue.doc(`rocketSecrets/${r}`), { crash: o }), c.set(ue.doc(`gameHistory/${r}`), { uid: t, game: "rocket", bet: s, payout: 0, multiplier: 0, status: "running", detail: {}, at: No.serverTimestamp() });
     }), { roundId: r, startedAt: i, growth: n.rocket.growth };
   });
   async function Yi(e, t, a) {
@@ -2274,7 +2274,7 @@ var Ji = I((Zt) => {
 });
 
 // src/engagement.js
-var Qi = I((Za) => {
+var Qi = C((Za) => {
   "use strict";
   var Wf = ve("crypto"), { onCall: Qn } = z(), W = x(), { db: $e, FieldValue: Xa, HttpsError: rt, REGION: es } = W;
   Za.buyLotteryTickets = Qn({ region: es }, async (e) => {
@@ -2370,10 +2370,10 @@ var Qi = I((Za) => {
 });
 
 // src/ads.js
-var tc = I((ec) => {
+var tc = C((ec) => {
   "use strict";
-  var { onCall: Pl } = z(), ka = x(), { db: ts, FieldValue: as } = ka;
-  ec.adEvent = Pl({ region: ka.REGION }, async (e) => {
+  var { onCall: Ll } = z(), ka = x(), { db: ts, FieldValue: as } = ka;
+  ec.adEvent = Ll({ region: ka.REGION }, async (e) => {
     let t = ka.authUid(e), a = e.data || {}, n = ka.str(a.adId, { max: 80, label: "Ad" }), s = a.type === "click" ? "click" : a.type === "view" ? "view" : "";
     if (!s) throw ka.bad("Invalid event.");
     let o = await ts.doc("settings/content").get();
@@ -2386,14 +2386,14 @@ var tc = I((ec) => {
 });
 
 // supa/shims/firebase-admin-firestore.js
-var nc = I((Yf, ac) => {
+var nc = C((Yf, ac) => {
   "use strict";
-  var { AggregateField: Ll, FieldValue: Bl } = Oa();
-  ac.exports = { AggregateField: Ll, FieldValue: Bl };
+  var { AggregateField: Pl, FieldValue: Bl } = Oa();
+  ac.exports = { AggregateField: Pl, FieldValue: Bl };
 });
 
 // src/ag/errors.js
-var _a = I((Jf, oc) => {
+var _a = C((Jf, oc) => {
   "use strict";
   var ns = {
     C10000: { msg: "Request succeeded", en: "Success", bn: "\u09B8\u09AB\u09B2 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" },
@@ -2445,7 +2445,7 @@ var _a = I((Jf, oc) => {
 });
 
 // src/ag/config.js
-var os = I((Xf, cc) => {
+var os = C((Xf, cc) => {
   "use strict";
   var { db: rc } = x(), { AgError: jl } = _a(), ql = 60 * 1e3, ss = null, Mo = 0, ic = {
     baseUrl: "",
@@ -2477,7 +2477,7 @@ var os = I((Xf, cc) => {
 });
 
 // src/ag/sign.js
-var Uo = I((Zf, mc) => {
+var Uo = C((Zf, mc) => {
   "use strict";
   var Ro = ve("crypto"), rs = "HmacSHA256", Hl = {
     merchant: "x-merchant-code",
@@ -2522,22 +2522,22 @@ var Uo = I((Zf, mc) => {
 });
 
 // src/ag/client.js
-var Lo = I((Qf, gc) => {
+var Po = C((Qf, gc) => {
   "use strict";
-  var Vl = ve("crypto"), Mt = Uo(), fc = _a(), { db: Yl, FieldValue: Jl } = x(), Po = 12e3, Xl = [400, 1200, 2500], Zl = 30, pc = () => "TRACE_" + Vl.randomBytes(10).toString("hex").toUpperCase(), Xe = class extends Error {
+  var Vl = ve("crypto"), Mt = Uo(), fc = _a(), { db: Yl, FieldValue: Jl } = x(), Lo = 12e3, Xl = [400, 1200, 2500], Zl = 30, pc = () => "TRACE_" + Vl.randomBytes(10).toString("hex").toUpperCase(), Xe = class extends Error {
     /** kind: timeout | network | http | badjson | badsign | provider */
     constructor(t, a, n = {}) {
       super(a), this.kind = t, Object.assign(this, n);
     }
   }, wc = (e) => e instanceof Xe && ["timeout", "network"].includes(e.kind) || e instanceof Xe && e.kind === "http" && e.status >= 500 || e instanceof Xe && e.kind === "provider" && fc.isRetryable(e.code), Ql = (e) => new Promise((t) => setTimeout(t, e)), hc = (e) => e && e.success !== !1 && (e.code === "C10000" || e.code == null && e.success === !0);
   async function em(e, t, a, n) {
-    let s = { "Content-Type": "application/json", ...Mt.signedHeaders(e.secretKey, e.merchantCode, a) }, o = new AbortController(), r = setTimeout(() => o.abort(), Po), i, c;
+    let s = { "Content-Type": "application/json", ...Mt.signedHeaders(e.secretKey, e.merchantCode, a) }, o = new AbortController(), r = setTimeout(() => o.abort(), Lo), i, c;
     try {
       i = await n(e.baseUrl.replace(/\/+$/, "") + t, { method: "POST", headers: s, body: a, signal: o.signal }), c = await i.text();
     } catch (l) {
       throw new Xe(
         l.name === "AbortError" ? "timeout" : "network",
-        l.name === "AbortError" ? `Provider timed out after ${Po / 1e3}s` : `Could not reach provider: ${l.cause?.code || l.message}`
+        l.name === "AbortError" ? `Provider timed out after ${Lo / 1e3}s` : `Could not reach provider: ${l.cause?.code || l.message}`
       );
     } finally {
       clearTimeout(r);
@@ -2592,11 +2592,11 @@ var Lo = I((Qf, gc) => {
     if (u) throw u;
     return m;
   }
-  gc.exports = { call: tm, trace: pc, ClientError: Xe, isSuccess: hc, transient: wc, TIMEOUT_MS: Po };
+  gc.exports = { call: tm, trace: pc, ClientError: Xe, isSuccess: hc, transient: wc, TIMEOUT_MS: Lo };
 });
 
 // src/ag/engine.js
-var Cc = I((ep, Ic) => {
+var Ic = C((ep, Cc) => {
   "use strict";
   var Rt = ve("crypto"), { AgError: q } = _a(), V = (e) => Math.round((Number(e) + Number.EPSILON) * 100) / 100, Qa = (e) => V(Math.max(0, e)).toFixed(2), am = /^[A-Za-z0-9_\-.]{1,128}$/, en = 10;
   function ge(e, t, a = 128) {
@@ -2872,13 +2872,13 @@ var Cc = I((ep, Ic) => {
     "/wallet/win": async (e, t) => (await $c(e, t)).data,
     "/wallet/cancel": async (e, t) => (await Nc(e, t)).data
   };
-  Ic.exports = { ROUTES: nm, STAT_SHARDS: en, balance: Sc, playerInfo: Tc, bet: vc, win: $c, cancel: Nc, planDebit: Bo, safeId: it, requestHash: Ac, playable: Ot, round2: V, money: Qa };
+  Cc.exports = { ROUTES: nm, STAT_SHARDS: en, balance: Sc, playerInfo: Tc, bet: vc, win: $c, cancel: Nc, planDebit: Bo, safeId: it, requestHash: Ac, playable: Ot, round2: V, money: Qa };
 });
 
 // src/ag/callbacks.js
-var Mc = I((tp, Dc) => {
+var Mc = C((tp, Dc) => {
   "use strict";
-  var sm = ve("crypto"), bt = Uo(), Ne = _a(), { ROUTES: qo, requestHash: om } = Cc(), rm = 24 * 36e5, im = /* @__PURE__ */ new Set(["/wallet/balance", "/player/info"]), cm = 90;
+  var sm = ve("crypto"), bt = Uo(), Ne = _a(), { ROUTES: qo, requestHash: om } = Ic(), rm = 24 * 36e5, im = /* @__PURE__ */ new Set(["/wallet/balance", "/player/info"]), cm = 90;
   function cs(e, t = null, a) {
     return { success: e === "C10000", code: e, msg: a || Ne.info(e).msg, data: e === "C10000" ? t : null };
   }
@@ -2890,7 +2890,7 @@ var Mc = I((tp, Dc) => {
     let a = bt.header(e, "x-forwarded-for");
     return (a ? a.split(",")[0] : t || "").trim();
   }
-  var Go = Ps(), um = (e, t) => Go.run(() => lm(e, t));
+  var Go = Ls(), um = (e, t) => Go.run(() => lm(e, t));
   async function lm(e, t) {
     let a = Date.now(), n = Ec(t.path), s = Buffer.isBuffer(t.rawBody) ? t.rawBody.toString("utf8") : String(t.rawBody ?? ""), o = null, r, i = "";
     try {
@@ -2959,19 +2959,19 @@ var Mc = I((tp, Dc) => {
 });
 
 // src/ag/platform.js
-var Ho = I((ye) => {
+var Ho = C((ye) => {
   "use strict";
-  var Oc = ve("net"), { onCall: Ze, onRequest: mm, HttpsError: Ut } = z(), { onSchedule: Uc } = ua(), { AggregateField: Sa } = nc(), C = x(), { db: O, admin: fm, FieldValue: le, REGION: Re } = C, Ta = _a(), { loadConfig: At, clearConfigCache: pm, DEFAULTS: Pc } = os(), Ie = Lo(), Rc = Mc(), wm = ["slots", "live", "sports", "fishing", "lottery", "cards", "crash"], hm = (e = "", t = "", a = "") => {
+  var Oc = ve("net"), { onCall: Ze, onRequest: mm, HttpsError: Ut } = z(), { onSchedule: Uc } = ua(), { AggregateField: Sa } = nc(), I = x(), { db: O, admin: fm, FieldValue: le, REGION: Re } = I, Ta = _a(), { loadConfig: At, clearConfigCache: pm, DEFAULTS: Lc } = os(), Ce = Po(), Rc = Mc(), wm = ["slots", "live", "sports", "fishing", "lottery", "cards", "crash"], hm = (e = "", t = "", a = "") => {
     let n = `${e} ${t} ${a}`.toUpperCase();
     return /LIVE|BACCARAT|ROULETTE/.test(n) ? "live" : /SPORT/.test(n) ? "sports" : /FISH/.test(n) ? "fishing" : /LOTT|KENO|BINGO/.test(n) ? "lottery" : /CARD|POKER|RUMMY|TEEN|ANDAR|TABLE/.test(n) ? "cards" : /CRASH|AVIATOR|ROCKET/.test(n) ? "crash" : "slots";
-  }, ds = (e) => String(e).replace(/[\/\s]/g, "_").slice(0, 400), gm = ["BR_BRL", "GB_GBP", "DK_DKK", "DE_EUR", "ES_EUR", "FI_EUR", "FR_EUR", "ID_IDR", "IT_EUR", "NL_EUR", "NO_NOK", "PL_PLN", "PT_EUR", "TH_THB", "TR_TRY", "VN_VND", "MM_MMK", "SG_SGD", "NG_NGN", "US_USD", "PK_PKR", "CO_COP", "PH_PHP", "MX_MXN", "AR_ARS", "KE_KES", "CL_CLP", "ZA_ZAR", "BD_BDT", "IN_INR", "LK_LKR"], Lc = ["en", "ar", "az", "bg", "bn", "cs", "da", "de", "el", "en-stkus", "es", "et", "fa", "fi", "fr", "hi", "hu", "hy", "id", "it", "ja", "ko", "lo", "lt", "mn", "my", "ms", "nl", "no", "pl", "pt", "pt-br", "ro", "ru", "sh", "si", "sk", "sq", "sv", "th", "tr", "uk", "ur", "uz", "vi"];
+  }, ds = (e) => String(e).replace(/[\/\s]/g, "_").slice(0, 400), gm = ["BR_BRL", "GB_GBP", "DK_DKK", "DE_EUR", "ES_EUR", "FI_EUR", "FR_EUR", "ID_IDR", "IT_EUR", "NL_EUR", "NO_NOK", "PL_PLN", "PT_EUR", "TH_THB", "TR_TRY", "VN_VND", "MM_MMK", "SG_SGD", "NG_NGN", "US_USD", "PK_PKR", "CO_COP", "PH_PHP", "MX_MXN", "AR_ARS", "KE_KES", "CL_CLP", "ZA_ZAR", "BD_BDT", "IN_INR", "LK_LKR"], Pc = ["en", "ar", "az", "bg", "bn", "cs", "da", "de", "el", "en-stkus", "es", "et", "fa", "fi", "fr", "hi", "hu", "hy", "id", "it", "ja", "ko", "lo", "lt", "mn", "my", "ms", "nl", "no", "pl", "pt", "pt-br", "ro", "ru", "sh", "si", "sk", "sq", "sv", "th", "tr", "uk", "ur", "uz", "vi"];
   function Fo(e, t = "Game service error") {
     if (e instanceof Ut) return e;
-    if (e instanceof Ta.AgError || e instanceof Ie.ClientError && e.kind === "provider") {
+    if (e instanceof Ta.AgError || e instanceof Ce.ClientError && e.kind === "provider") {
       let a = e.code || "C10001", n = Ta.info(a);
       return new Ut("failed-precondition", n.en, { agCode: a, bn: n.bn, providerMsg: e.providerMsg || e.detail || "", retry: Ta.isRetryable(a) });
     }
-    if (e instanceof Ie.ClientError) {
+    if (e instanceof Ce.ClientError) {
       let a = {
         timeout: "The game provider did not respond in time. Please try again.",
         network: "Could not reach the game provider. Please try again.",
@@ -2994,11 +2994,11 @@ var Ho = I((ye) => {
     return Oc.isIP(a) ? a : "";
   }, Qt = (e, t, a, n) => {
     let s = Number(e);
-    if (!Number.isInteger(s) || s < t || s > a) throw C.bad(`${n} must be a whole number ${t}-${a}.`);
+    if (!Number.isInteger(s) || s < t || s > a) throw I.bad(`${n} must be a whole number ${t}-${a}.`);
     return s;
   }, ls = (e, t) => {
-    let a = C.str(e, { max: 40, label: t }), n = Date.parse(a);
-    if (!Number.isFinite(n)) throw C.bad(`${t} must be an ISO-8601 date/time.`);
+    let a = I.str(e, { max: 40, label: t }), n = Date.parse(a);
+    if (!Number.isFinite(n)) throw I.bad(`${t} must be an ISO-8601 date/time.`);
     return { s: new Date(n).toISOString(), ms: n };
   }, us = /^[A-Za-z0-9-]{1,50}$/, nn = /^[A-Za-z0-9_\-.]{1,128}$/;
   ye.agCallback = mm({ region: Re, timeoutSeconds: 30, memory: "256MiB", minInstances: 0, concurrency: 80, invoker: "public" }, async (e, t) => {
@@ -3006,7 +3006,7 @@ var Ho = I((ye) => {
     try {
       a = await At({ requireSecret: !1 });
     } catch {
-      a = { ...Pc };
+      a = { ...Lc };
     }
     let n = await Rc.handle({ db: O, FieldValue: le, cfg: a, now: Date.now() }, {
       method: e.method,
@@ -3018,15 +3018,15 @@ var Ho = I((ye) => {
     O.collection("agCallbackLogs").add({ ...n.log, at: le.serverTimestamp(), atMs: n.log.at }).catch((s) => console.error("log", s.message)), n.log.code === "C10001" && console.error("agCallback internal error", n.log.detail), t.status(n.status).set(n.headers).send(n.body);
   });
   ye.adminSaveGameApiConfig = Ze({ region: Re }, ct(async (e) => {
-    let t = C.requireRole(e, ["super"]), a = e.data || {}, n = C.str(a.baseUrl, { max: 200, label: "Base URL", pattern: /^https:\/\/[^\s]+$/ }).replace(/\/+$/, ""), s = C.str(a.currencyCode || "BD_BDT", { max: 20, label: "Currency" });
-    if (!gm.includes(s)) throw C.bad("Unsupported currency code (see PDF \xA72.7).");
-    let o = C.str(a.lang || "bn", { max: 10, label: "Language" });
-    if (!Lc.includes(o)) throw C.bad("Unsupported language (see PDF \xA72.8).");
-    let r = C.str(a.subMerchantCode || "site", { max: 50, label: "Sub-merchant code", pattern: us }), i = a.siteUrl ? C.str(a.siteUrl, { max: 200, label: "Site URL", pattern: /^https:\/\/[^\s/]+(\/[^\s]*)?$/ }).replace(/\/+$/, "") : "", c = (Array.isArray(a.callbackIpWhitelist) ? a.callbackIpWhitelist : String(a.callbackIpWhitelist || "").split(/[\s,]+/)).map((m) => String(m).trim()).filter(Boolean);
-    if (c.some((m) => !Oc.isIP(m))) throw C.bad("IP allow-list contains an invalid IP address.");
+    let t = I.requireRole(e, ["super"]), a = e.data || {}, n = I.str(a.baseUrl, { max: 200, label: "Base URL", pattern: /^https:\/\/[^\s]+$/ }).replace(/\/+$/, ""), s = I.str(a.currencyCode || "BD_BDT", { max: 20, label: "Currency" });
+    if (!gm.includes(s)) throw I.bad("Unsupported currency code (see PDF \xA72.7).");
+    let o = I.str(a.lang || "bn", { max: 10, label: "Language" });
+    if (!Pc.includes(o)) throw I.bad("Unsupported language (see PDF \xA72.8).");
+    let r = I.str(a.subMerchantCode || "site", { max: 50, label: "Sub-merchant code", pattern: us }), i = a.siteUrl ? I.str(a.siteUrl, { max: 200, label: "Site URL", pattern: /^https:\/\/[^\s/]+(\/[^\s]*)?$/ }).replace(/\/+$/, "") : "", c = (Array.isArray(a.callbackIpWhitelist) ? a.callbackIpWhitelist : String(a.callbackIpWhitelist || "").split(/[\s,]+/)).map((m) => String(m).trim()).filter(Boolean);
+    if (c.some((m) => !Oc.isIP(m))) throw I.bad("IP allow-list contains an invalid IP address.");
     let d = {
       baseUrl: n,
-      merchantCode: C.str(a.merchantCode, { max: 64, label: "Merchant code" }),
+      merchantCode: I.str(a.merchantCode, { max: 64, label: "Merchant code" }),
       currencyCode: s,
       lang: o,
       subMerchantCode: r,
@@ -3042,11 +3042,11 @@ var Ho = I((ye) => {
     };
     await O.doc("adminConfig/gameApi").set(d, { merge: !0 });
     let u = typeof a.secretKey == "string" && a.secretKey.trim().length > 0;
-    return u && await O.doc("adminPrivate/gameApi").set({ secretKey: a.secretKey.trim(), rotatedAt: le.serverTimestamp() }), await O.doc("adminConfig/gameApiStatus").set({ ok: !1, testedAt: null, message: "Configuration changed \u2014 run the connection test." }), pm(), C.audit(null, t, "game_api_config", { baseUrl: n, merchantCode: d.merchantCode, env: d.env, secretChanged: u }), { ok: !0 };
+    return u && await O.doc("adminPrivate/gameApi").set({ secretKey: a.secretKey.trim(), rotatedAt: le.serverTimestamp() }), await O.doc("adminConfig/gameApiStatus").set({ ok: !1, testedAt: null, message: "Configuration changed \u2014 run the connection test." }), pm(), I.audit(null, t, "game_api_config", { baseUrl: n, merchantCode: d.merchantCode, env: d.env, secretChanged: u }), { ok: !0 };
   }));
   ye.adminGetGameApiConfig = Ze({ region: Re }, ct(async (e) => {
-    C.requireRole(e, ["super"]);
-    let [t, a, n, s] = await Promise.all([O.doc("adminConfig/gameApi").get(), O.doc("adminPrivate/gameApi").get(), O.doc("adminConfig/gameApiStatus").get(), O.doc("adminConfig/agMerchant").get()]), o = String((globalThis.__ENV || process.env).SUPABASE_URL || "").replace(/\/+$/, ""), r = String((globalThis.__ENV || process.env).PUBLIC_API_URL || "").replace(/\/+$/, ""), i = { ...Pc, ...t.exists ? t.data() : {} };
+    I.requireRole(e, ["super"]);
+    let [t, a, n, s] = await Promise.all([O.doc("adminConfig/gameApi").get(), O.doc("adminPrivate/gameApi").get(), O.doc("adminConfig/gameApiStatus").get(), O.doc("adminConfig/agMerchant").get()]), o = String((globalThis.__ENV || process.env).SUPABASE_URL || "").replace(/\/+$/, ""), r = String((globalThis.__ENV || process.env).PUBLIC_API_URL || "").replace(/\/+$/, ""), i = { ...Lc, ...t.exists ? t.data() : {} };
     return delete i.updatedAt, {
       config: i,
       secretSet: a.exists && !!a.data().secretKey,
@@ -3058,10 +3058,10 @@ var Ho = I((ye) => {
     };
   }));
   ye.adminTestGameApi = Ze({ region: Re, timeoutSeconds: 60 }, async (e) => {
-    C.requireRole(e, ["super"]);
+    I.requireRole(e, ["super"]);
     let t = Date.now(), a;
     try {
-      let n = await At({ fresh: !0 }), o = ((await Ie.call(n, "/game/v5/providers", {}, { retries: 0 })).data?.providers || []).length;
+      let n = await At({ fresh: !0 }), o = ((await Ce.call(n, "/game/v5/providers", {}, { retries: 0 })).data?.providers || []).length;
       a = { ok: !0, latencyMs: Date.now() - t, message: `Connected \u2014 ${o} provider(s) returned.`, providerCount: o };
     } catch (n) {
       let s = Fo(n);
@@ -3070,15 +3070,15 @@ var Ho = I((ye) => {
     return await O.doc("adminConfig/gameApiStatus").set({ ...a, testedAt: le.serverTimestamp() }), a;
   });
   ye.adminSyncGames = Ze({ region: Re, timeoutSeconds: 540, memory: "512MiB" }, ct(async (e) => {
-    let t = C.requireRole(e, ["super", "content"]), a = await At({ fresh: !0 }), s = ((await Ie.call(a, "/game/v5/providers", {})).data?.providers || []).map((m) => typeof m == "string" ? { name: m, code: m } : m);
+    let t = I.requireRole(e, ["super", "content"]), a = await At({ fresh: !0 }), s = ((await Ce.call(a, "/game/v5/providers", {})).data?.providers || []).map((m) => typeof m == "string" ? { name: m, code: m } : m);
     await O.doc("adminConfig/agProviders").set({ providers: s, syncedAt: le.serverTimestamp() });
-    let o = (await Ie.call(a, "/game/v5/categories", { currencyCode: a.currencyCode, lang: a.lang })).data?.categoryDataList || [], r = 0, i = [], c = /* @__PURE__ */ new Set(), d = new Set((await O.collection("games").limit(2e4).get()).docs.map((m) => m.id));
+    let o = (await Ce.call(a, "/game/v5/categories", { currencyCode: a.currencyCode, lang: a.lang })).data?.categoryDataList || [], r = 0, i = [], c = /* @__PURE__ */ new Set(), d = new Set((await O.collection("games").limit(2e4).get()).docs.map((m) => m.id));
     for (let m of o) {
       let l = m.categoryCode || m.code;
       if (!l) continue;
       let f = (a.categoryMap || {})[l] || hm(l, m.categoryName), p = 0;
       for (let w = 1; w <= 200; w++) {
-        let h = await Ie.call(a, "/game/v5/games", { categoryCode: l, currencyCode: a.currencyCode, lang: a.lang, pageIndex: w }), g = h.data?.gameItemList || h.data?.gameltemList || [];
+        let h = await Ce.call(a, "/game/v5/games", { categoryCode: l, currencyCode: a.currencyCode, lang: a.lang, pageIndex: w }), g = h.data?.gameItemList || h.data?.gameltemList || [];
         if (!g.length) break;
         let T = O.batch();
         for (let y of g) {
@@ -3106,7 +3106,7 @@ var Ho = I((ye) => {
       i.push({ code: l, name: m.categoryName || l, lobby: f, count: p });
     }
     let u = O.batch();
-    return i.forEach((m) => u.set(O.doc(`gameCategories/${ds(m.code)}`), { ...m, syncedAt: le.serverTimestamp() }, { merge: !0 })), await u.commit(), C.audit(null, t, "games_synced", { providers: s.length, categories: i.length, games: r, unique: c.size }), { ok: !0, providers: s.length, categories: i.length, games: c.size };
+    return i.forEach((m) => u.set(O.doc(`gameCategories/${ds(m.code)}`), { ...m, syncedAt: le.serverTimestamp() }, { merge: !0 })), await u.commit(), I.audit(null, t, "games_synced", { providers: s.length, categories: i.length, games: r, unique: c.size }), { ok: !0, providers: s.length, categories: i.length, games: c.size };
   }));
   function bm(e, t) {
     let a = String(e.rawRequest?.headers?.origin || "").replace(/\/+$/, ""), n = [t.siteUrl, String((globalThis.__ENV || process.env).SITE_URL || "").replace(/\/+$/, "")].filter(Boolean);
@@ -3115,8 +3115,8 @@ var Ho = I((ye) => {
     throw new Ut("failed-precondition", "Set the Site URL in Admin \u2192 Game API (needed for the game exit page).");
   }
   ye.launchGame = Ze({ region: Re, timeoutSeconds: 30 }, ct(async (e) => {
-    let t = C.requireVerified(e), a = e.data || {}, n = C.str(a.gameCode, { max: 120, label: "Game" }), [s, o, r] = await Promise.all([O.doc(`games/${ds(n)}`).get(), O.doc(`users/${t}`).get(), At()]), i = o.data();
-    C.assertActive(i);
+    let t = I.requireVerified(e), a = e.data || {}, n = I.str(a.gameCode, { max: 120, label: "Game" }), [s, o, r] = await Promise.all([O.doc(`games/${ds(n)}`).get(), O.doc(`users/${t}`).get(), At()]), i = o.data();
+    I.assertActive(i);
     let c = i.rg?.excludedUntil;
     if ((c?.toMillis ? c.toMillis() : Number(c) || 0) > Date.now()) throw new Ut("failed-precondition", "You are on a self-exclusion break. Games are unavailable until it ends.");
     if (!s.exists || s.data().enabled === !1) throw new Ta.AgError("G20002");
@@ -3128,7 +3128,7 @@ var Ho = I((ye) => {
       gameCode: s.data().gameCode,
       playerId: t,
       currencyCode: r.currencyCode,
-      language: Lc.includes(a.language) ? a.language : r.lang,
+      language: Pc.includes(a.language) ? a.language : r.lang,
       terminalType: u,
       returnUrl: `${m}/exitGame.html?game=${encodeURIComponent(s.data().gameCode)}`,
       ipAddress: d,
@@ -3136,7 +3136,7 @@ var Ho = I((ye) => {
       nickName: String(i.username || i.name || "Player").slice(0, 32)
     };
     /^https:\/\//.test(i.photoURL || "") && (l.avatarUrl = i.photoURL);
-    let f = await Ie.call(r, "/game/v5/game/url", l), p = f.data?.gameUrl || f.data?.url;
+    let f = await Ce.call(r, "/game/v5/game/url", l), p = f.data?.gameUrl || f.data?.url;
     if (!p || !/^https?:\/\//.test(p)) throw new Ut("unavailable", "The game provider did not return a game URL.");
     return await O.doc(`agSessions/${t}`).set({
       uid: t,
@@ -3153,7 +3153,7 @@ var Ho = I((ye) => {
     }, { merge: !0 }), await O.collection("gameHistory").add({ uid: t, game: s.data().gameCode, provider: "ag", status: "launched", at: le.serverTimestamp() }), { gameUrl: p, gameCode: s.data().gameCode, gameName: s.data().name || "", expireTime: f.data?.expireTime || null };
   }));
   ye.agExitGame = Ze({ region: Re }, ct(async (e) => {
-    let t = C.authUid(e), a = O.doc(`agSessions/${t}`);
+    let t = I.authUid(e), a = O.doc(`agSessions/${t}`);
     return await O.runTransaction(async (n) => {
       let s = await n.get(a);
       s.exists && s.data().status === "active" && n.update(a, { status: "closed", closedAt: le.serverTimestamp() });
@@ -3162,7 +3162,7 @@ var Ho = I((ye) => {
   async function Bc(e, t, a, { revokeTokens: n = !1, reason: s = "" } = {}) {
     let o = "SKIPPED", r = "";
     try {
-      let i = await Ie.call(e, "/game/v5/player/force/logout", { playerId: t });
+      let i = await Ce.call(e, "/game/v5/player/force/logout", { playerId: t });
       o = i.data?.logoutStatus || "SUCCESS", r = i.data?.message || "";
     } catch (i) {
       o = "FAILED", r = Fo(i).message;
@@ -3176,54 +3176,54 @@ var Ho = I((ye) => {
     }), { playerId: t, logoutStatus: o, message: r };
   }
   ye.adminForceLogout = Ze({ region: Re, timeoutSeconds: 300 }, ct(async (e) => {
-    let t = C.requireRole(e, ["super", "support"]), a = e.data || {}, n = await At(), s = typeof a.reason == "string" ? a.reason.trim().slice(0, 200) : "", o = [];
-    a.all === !0 ? o = (await O.collection("agSessions").where("status", "==", "active").limit(200).get()).docs.map((c) => c.id) : o = [C.str(a.uid, { max: 128, label: "Player", pattern: nn })];
+    let t = I.requireRole(e, ["super", "support"]), a = e.data || {}, n = await At(), s = typeof a.reason == "string" ? a.reason.trim().slice(0, 200) : "", o = [];
+    a.all === !0 ? o = (await O.collection("agSessions").where("status", "==", "active").limit(200).get()).docs.map((c) => c.id) : o = [I.str(a.uid, { max: 128, label: "Player", pattern: nn })];
     let r = [];
     for (let i of o) r.push(await Bc(n, i, t, { revokeTokens: a.revokeTokens === !0, reason: s }));
-    return C.audit(null, t, "ag_force_logout", { count: r.length, all: a.all === !0, revokeTokens: a.revokeTokens === !0, failed: r.filter((i) => i.logoutStatus === "FAILED").length }), { ok: !0, results: r };
+    return I.audit(null, t, "ag_force_logout", { count: r.length, all: a.all === !0, revokeTokens: a.revokeTokens === !0, failed: r.filter((i) => i.logoutStatus === "FAILED").length }), { ok: !0, results: r };
   }));
   ye.forceLogoutOne = Bc;
   ye.adminAgRtp = Ze({ region: Re, timeoutSeconds: 60 }, ct(async (e) => {
-    let t = C.requireRole(e, ["super", "finance"]), a = e.data || {}, n = await At(), s = n.currencyCode, o, r = null;
+    let t = I.requireRole(e, ["super", "finance"]), a = e.data || {}, n = await At(), s = n.currencyCode, o, r = null;
     switch (a.action) {
       case "subMerchant": {
-        let i = C.str(a.subMerchantCode || n.subMerchantCode, { max: 50, label: "Sub-merchant", pattern: us }), c = Qt(a.rtp, 1, 100, "RTP");
-        o = await Ie.call(n, "/game/v5/set/sub/merchant/rtp", { subMerchantCode: i, rtp: c, currencyCode: s }), r = { scope: "SUB_MERCHANT", subMerchantCode: i, rtp: c, changed: o.data?.changedRtpValue };
+        let i = I.str(a.subMerchantCode || n.subMerchantCode, { max: 50, label: "Sub-merchant", pattern: us }), c = Qt(a.rtp, 1, 100, "RTP");
+        o = await Ce.call(n, "/game/v5/set/sub/merchant/rtp", { subMerchantCode: i, rtp: c, currencyCode: s }), r = { scope: "SUB_MERCHANT", subMerchantCode: i, rtp: c, changed: o.data?.changedRtpValue };
         break;
       }
       case "player": {
-        let i = C.str(a.playerId, { max: 128, label: "Player", pattern: nn }), c = Qt(a.rtp, 1, 100, "RTP");
-        o = await Ie.call(n, "/game/v5/set/player/rtp", { currencyCode: s, rtp: c, playerId: i }), r = { scope: "PLAYER", playerId: i, rtp: c, changed: o.data?.changedRtpValue };
+        let i = I.str(a.playerId, { max: 128, label: "Player", pattern: nn }), c = Qt(a.rtp, 1, 100, "RTP");
+        o = await Ce.call(n, "/game/v5/set/player/rtp", { currencyCode: s, rtp: c, playerId: i }), r = { scope: "PLAYER", playerId: i, rtp: c, changed: o.data?.changedRtpValue };
         break;
       }
       case "batch": {
         let i = [...new Set((Array.isArray(a.playerIds) ? a.playerIds : []).map((d) => String(d).trim()).filter(Boolean))];
-        if (!i.length || i.length > 50) throw C.bad("Provide 1-50 player IDs.");
-        if (i.some((d) => !nn.test(d))) throw C.bad("One of the player IDs is invalid.");
+        if (!i.length || i.length > 50) throw I.bad("Provide 1-50 player IDs.");
+        if (i.some((d) => !nn.test(d))) throw I.bad("One of the player IDs is invalid.");
         let c = Qt(a.rtp, 1, 100, "RTP");
-        o = await Ie.call(n, "/game/v5/batch/set/player/rtp", { currencyCode: s, rtp: c, playerIds: i }), r = { scope: "BATCH", playerIds: i, rtp: c, accepted: !0 };
+        o = await Ce.call(n, "/game/v5/batch/set/player/rtp", { currencyCode: s, rtp: c, playerIds: i }), r = { scope: "BATCH", playerIds: i, rtp: c, accepted: !0 };
         break;
       }
       case "effective": {
         let i = { currencyCode: s };
-        a.subMerchantCode && (i.subMerchantCode = C.str(a.subMerchantCode, { max: 50, pattern: us, label: "Sub-merchant" })), a.playerId && (i.playerId = C.str(a.playerId, { max: 128, pattern: nn, label: "Player" })), o = await Ie.call(n, "/game/v5/rtp/effective", i);
+        a.subMerchantCode && (i.subMerchantCode = I.str(a.subMerchantCode, { max: 50, pattern: us, label: "Sub-merchant" })), a.playerId && (i.playerId = I.str(a.playerId, { max: 128, pattern: nn, label: "Player" })), o = await Ce.call(n, "/game/v5/rtp/effective", i);
         break;
       }
       case "history": {
         let i = ls(a.startTime, "Start time"), c = ls(a.endTime, "End time");
-        if (i.ms >= c.ms) throw C.bad("Start time must be before end time.");
-        if (i.ms < Date.now() - 31 * 864e5) throw C.bad("Only the past month can be queried (PDF \xA75.4.4).");
+        if (i.ms >= c.ms) throw I.bad("Start time must be before end time.");
+        if (i.ms < Date.now() - 31 * 864e5) throw I.bad("Only the past month can be queried (PDF \xA75.4.4).");
         let d = { currencyCode: s, startTime: i.s, endTime: c.s, pageSize: Qt(a.pageSize ?? 20, 1, 100, "Page size") };
-        a.cursor && (d.cursor = C.str(a.cursor, { max: 200, label: "Cursor" })), a.subMerchantCode && (d.subMerchantCode = C.str(a.subMerchantCode, { max: 50, pattern: us, label: "Sub-merchant" })), a.playerId && (d.playerId = C.str(a.playerId, { max: 128, pattern: nn, label: "Player" })), Array.isArray(a.playerIds) && a.playerIds.length && (d.playerIds = a.playerIds.slice(0, 50).map(String)), o = await Ie.call(n, "/game/v5/rtp/change/history", d);
+        a.cursor && (d.cursor = I.str(a.cursor, { max: 200, label: "Cursor" })), a.subMerchantCode && (d.subMerchantCode = I.str(a.subMerchantCode, { max: 50, pattern: us, label: "Sub-merchant" })), a.playerId && (d.playerId = I.str(a.playerId, { max: 128, pattern: nn, label: "Player" })), Array.isArray(a.playerIds) && a.playerIds.length && (d.playerIds = a.playerIds.slice(0, 50).map(String)), o = await Ce.call(n, "/game/v5/rtp/change/history", d);
         break;
       }
       default:
-        throw C.bad("Unknown RTP action.");
+        throw I.bad("Unknown RTP action.");
     }
-    return r && (await O.collection("agRtpChanges").add({ ...r, currencyCode: s, by: t, at: le.serverTimestamp() }), C.audit(null, t, "ag_rtp_change", r)), { ok: !0, data: o.data ?? {} };
+    return r && (await O.collection("agRtpChanges").add({ ...r, currencyCode: s, by: t, at: le.serverTimestamp() }), I.audit(null, t, "ag_rtp_change", r)), { ok: !0, data: o.data ?? {} };
   }));
   async function xc(e, { startIso: t, endIso: a, pageNum: n, pageSize: s, sort: o }) {
-    let i = (await Ie.call(e, "/game/v5/game/record", { pageNum: n, pageSize: s, reqData: { startTime: t, endTime: a, sort: o } })).data?.gameRecordList || [];
+    let i = (await Ce.call(e, "/game/v5/game/record", { pageNum: n, pageSize: s, reqData: { startTime: t, endTime: a, sort: o } })).data?.gameRecordList || [];
     if (i.length) {
       let c = O.batch();
       for (let d of i) {
@@ -3250,14 +3250,14 @@ var Ho = I((ye) => {
     return i;
   }
   ye.adminAgGameRecords = Ze({ region: Re, timeoutSeconds: 120 }, ct(async (e) => {
-    C.requireRole(e, ["super", "finance", "support"]);
+    I.requireRole(e, ["super", "finance", "support"]);
     let t = e.data || {}, a = await At(), n = ls(t.startTime, "Start time"), s = ls(t.endTime, "End time");
-    if (n.ms >= s.ms) throw C.bad("Start time must be before end time.");
+    if (n.ms >= s.ms) throw I.bad("Start time must be before end time.");
     let o = await xc(a, { startIso: n.s, endIso: s.s, pageNum: Qt(t.pageNum ?? 1, 1, 1e5, "Page"), pageSize: Qt(t.pageSize ?? 20, 1, 100, "Page size"), sort: t.sort !== !1 });
     return { ok: !0, records: o, hasMore: o.length >= (Number(t.pageSize) || 20) };
   }));
   async function jc(e) {
-    let a = (await Ie.call(e, "/game/v5/merchant/info", {})).data || {}, n = a.apiType === 0 || a.apiType === "0" || a.apiType === "SINGLE_WALLET" ? "SINGLE_WALLET" : a.apiType === 1 || a.apiType === "1" || a.apiType === "TRANSFER_WALLET" ? "TRANSFER_WALLET" : String(a.apiType ?? ""), s = (a.walletInfos || []).map((i) => ({ billingMode: i.billingMode || "", rtp: Number(i.rtp) || null, currencyCode: i.currencyCode || "", balance: Number(i.balance) || 0 })), o = s.find((i) => i.currencyCode === e.currencyCode), r = {
+    let a = (await Ce.call(e, "/game/v5/merchant/info", {})).data || {}, n = a.apiType === 0 || a.apiType === "0" || a.apiType === "SINGLE_WALLET" ? "SINGLE_WALLET" : a.apiType === 1 || a.apiType === "1" || a.apiType === "TRANSFER_WALLET" ? "TRANSFER_WALLET" : String(a.apiType ?? ""), s = (a.walletInfos || []).map((i) => ({ billingMode: i.billingMode || "", rtp: Number(i.rtp) || null, currencyCode: i.currencyCode || "", balance: Number(i.balance) || 0 })), o = s.find((i) => i.currencyCode === e.currencyCode), r = {
       merchantName: a.merchantName || "",
       merchantCode: a.merchantCode || e.merchantCode,
       apiType: n,
@@ -3273,11 +3273,11 @@ var Ho = I((ye) => {
     };
     return await O.doc("adminConfig/agMerchant").set(r), r;
   }
-  ye.adminAgMerchantInfo = Ze({ region: Re, timeoutSeconds: 60 }, ct(async (e) => (C.requireRole(e, ["super", "finance"]), { ok: !0, merchant: { ...await jc(await At({ fresh: !0 })), syncedAt: Date.now() } })));
+  ye.adminAgMerchantInfo = Ze({ region: Re, timeoutSeconds: 60 }, ct(async (e) => (I.requireRole(e, ["super", "finance"]), { ok: !0, merchant: { ...await jc(await At({ fresh: !0 })), syncedAt: Date.now() } })));
   ye.adminAgReport = Ze({ region: Re, timeoutSeconds: 60 }, ct(async (e) => {
-    C.requireRole(e, ["super", "finance"]);
+    I.requireRole(e, ["super", "finance"]);
     let t = e.data || {}, a = Number(t.from) || Date.now() - 864e5, n = Number(t.to) || Date.now();
-    if (a >= n || n - a > 400 * 864e5) throw C.bad("Invalid date range.");
+    if (a >= n || n - a > 400 * 864e5) throw I.bad("Invalid date range.");
     let s = O.collection("agBets").where("at", ">=", a).where("at", "<", n), [o, r, i, c] = await Promise.all([
       s.aggregate({ bets: Sa.sum("betAmount"), wins: Sa.sum("winAmount"), reversed: Sa.sum("winReversed"), n: Sa.count() }).get(),
       s.where("status", "==", "cancelled").aggregate({ refunded: Sa.sum("betAmount"), n: Sa.count() }).get(),
@@ -3338,7 +3338,7 @@ var Ho = I((ye) => {
 });
 
 // src/account.js
-var qc = I((sn) => {
+var qc = C((sn) => {
   "use strict";
   var { onCall: fs } = z(), je = x(), { db: ea, admin: Ko, FieldValue: ms, HttpsError: Am, REGION: ps } = je;
   sn.setResponsibleGaming = fs({ region: ps }, async (e) => {
@@ -3363,7 +3363,7 @@ var qc = I((sn) => {
     }), s.excludedUntil)
       try {
         let { loadConfig: o } = os();
-        await Lo().call(await o(), "/game/v5/player/force/logout", { playerId: t }, { retries: 1 });
+        await Po().call(await o(), "/game/v5/player/force/logout", { playerId: t }, { retries: 1 });
       } catch (o) {
         console.warn("self-exclusion provider logout", o.message);
       }
@@ -3389,12 +3389,12 @@ var qc = I((sn) => {
 });
 
 // src/fswrite.js
-var zc = I((Wc) => {
+var zc = C((Wc) => {
   "use strict";
   var { onCall: km } = z(), ta = x(), { db: Gc, HttpsError: Hc, REGION: _m } = ta, { merge: Fc, setPath: Sm, plain: Tm } = Oa(), me = (e) => typeof e == "number" && Number.isFinite(e), Ke = (e) => typeof e == "string", Wo = (e) => {
     let t = e.auth && e.auth.token || {};
     return t.admin === !0 ? t.role : null;
-  }, Ce = (e, t) => t.includes(Wo(e)) || Wo(e) === "staff" && e.__path && Ua().staffMayWrite(e.auth.token, e.__path), Kc = (e) => new Hc("permission-denied", e || "You do not have permission."), vm = (e, t) => [.../* @__PURE__ */ new Set([...Object.keys(e || {}), ...Object.keys(t || {})])].filter((n) => JSON.stringify((e || {})[n]) !== JSON.stringify((t || {})[n])), ws = (e, t, a) => vm(e, t).every((n) => a.includes(n)), v = (e, t) => {
+  }, Ie = (e, t) => t.includes(Wo(e)) || Wo(e) === "staff" && e.__path && Ua().staffMayWrite(e.auth.token, e.__path), Kc = (e) => new Hc("permission-denied", e || "You do not have permission."), vm = (e, t) => [.../* @__PURE__ */ new Set([...Object.keys(e || {}), ...Object.keys(t || {})])].filter((n) => JSON.stringify((e || {})[n]) !== JSON.stringify((t || {})[n])), ws = (e, t, a) => vm(e, t).every((n) => a.includes(n)), v = (e, t) => {
     if (!e) throw Kc(t);
   };
   function $m(e, t, a, n, s, o) {
@@ -3420,30 +3420,30 @@ var zc = I((Wc) => {
       return;
     }
     if (r[0] === "paymentMethods" && r.length === 2) {
-      if (v(Ce(e, ["super", "finance"])), n === "delete") return;
+      if (v(Ie(e, ["super", "finance"])), n === "delete") return;
       v(Ke(o.name) && o.name.length > 0 && o.name.length <= 60 && typeof o.enabled == "boolean", "Invalid payment method."), v(o.type === void 0 || ["deposit", "withdraw", "both"].includes(o.type), "Invalid type."), v(o.minAmount === void 0 || me(o.minAmount) && o.minAmount >= 0, "Invalid minimum."), v(o.cardChangeFee === void 0 || me(o.cardChangeFee) && o.cardChangeFee >= 0 && o.cardChangeFee <= 1e5, "Invalid card change fee."), v(o.cardLock === void 0 || typeof o.cardLock == "boolean", "Invalid card lock."), v(["logo", "cardBg"].every((c) => o[c] === void 0 || Ke(o[c]) && o[c].length <= 300), "Invalid logo.");
       return;
     }
     if (r[0] === "paymentAccounts" && r.length === 2) {
-      if (v(Ce(e, ["super", "finance"])), n === "delete") return;
+      if (v(Ie(e, ["super", "finance"])), n === "delete") return;
       v(Ke(o.methodId) && Ke(o.accountNumber) && ["active", "standby", "cooldown", "paused", "disabled", "maintenance", "locked", "archived"].includes(o.status) && me(o.dailyLimit) && me(o.monthlyLimit), "Invalid payment account."), v(["bankName", "branch"].every((c) => o[c] === void 0 || typeof o[c] == "string" && o[c].length <= 60), "Invalid bank details."), v(o.cycleLimit === void 0 || me(o.cycleLimit) && o.cycleLimit >= 0 && o.cycleLimit <= 1e8, "Invalid cycle limit."), v(o.cooldownDays === void 0 || me(o.cooldownDays) && o.cooldownDays >= 0 && o.cooldownDays <= 365, "Invalid cooldown.");
       return;
     }
     if (r[0] === "paymentAccounts" && r[2] === "private" && r.length === 4) {
-      v(Ce(e, ["super", "finance"]));
+      v(Ie(e, ["super", "finance"]));
       return;
     }
     if ((r[0] === "banners" || r[0] === "legal") && r.length === 2) {
-      v(Ce(e, ["super", "content"]));
+      v(Ie(e, ["super", "content"]));
       return;
     }
     if (r[0] === "bonuses" && r.length === 2) {
-      if (v(Ce(e, ["super", "content", "finance"])), n === "delete") return;
+      if (v(Ie(e, ["super", "content", "finance"])), n === "delete") return;
       v(Ke(o.title) && me(o.amount) && o.amount > 0 && o.amount <= 1e6 && ["once", "daily", "weekly", "monthly"].includes(o.type) && typeof o.enabled == "boolean", "Invalid bonus."), v(o.kind === void 0 || ["fixed", "random", "lucky"].includes(o.kind), "Invalid bonus kind."), v(o.maxAmount === void 0 || me(o.maxAmount) && o.maxAmount >= o.amount && o.maxAmount <= 1e6, "Maximum must be \u2265 minimum (up to 1,000,000)."), v(o.prizes === void 0 || Array.isArray(o.prizes) && o.prizes.length <= 12 && o.prizes.every((c) => c && me(c.amount) && c.amount > 0 && c.amount <= 1e6 && me(c.weight) && c.weight > 0 && c.weight <= 1e5), "Invalid prizes (max 12)."), v(o.kind !== "lucky" || Array.isArray(o.prizes) && o.prizes.length >= 2, "A lucky draw needs at least 2 prizes.");
       return;
     }
     if (r[0] === "lotteries" && r.length === 2) {
-      if (v(Ce(e, ["super", "content"])), n === "delete") {
+      if (v(Ie(e, ["super", "content"])), n === "delete") {
         v(s && s.sold === 0, "Tickets were already sold.");
         return;
       }
@@ -3455,27 +3455,27 @@ var zc = I((Wc) => {
       return;
     }
     if (r[0] === "games" && r.length === 2) {
-      v(n === "update" && Ce(e, ["super", "content"]) && ws(s, o, ["enabled", "featured", "sort", "lobbyCategory", "name", "imageUrl"]), "Not allowed.");
+      v(n === "update" && Ie(e, ["super", "content"]) && ws(s, o, ["enabled", "featured", "sort", "lobbyCategory", "name", "imageUrl"]), "Not allowed.");
       return;
     }
     if (r[0] === "settings" && r.length === 2 && /^ban_/.test(r[1])) {
-      if (v(Ce(e, ["super", "content"]) && /^ban_[a-z0-9_]{2,40}$/.test(r[1]), "Not allowed."), n === "delete") return;
+      if (v(Ie(e, ["super", "content"]) && /^ban_[a-z0-9_]{2,40}$/.test(r[1]), "Not allowed."), n === "delete") return;
       v(Ke(o.data) && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(o.data) && o.data.length <= 7e5 && me(o.v), "Picture must be a WEBP/JPG/PNG under 500 KB.");
       return;
     }
     if (r[0] === "settings" && r.length === 2 && r[1] === "lottery") {
-      if (v(Ce(e, ["super"]), "Not allowed."), n === "delete") return;
+      if (v(Ie(e, ["super"]), "Not allowed."), n === "delete") return;
       let c = (d, u, m) => o[d] === void 0 || me(o[d]) && o[d] >= u && o[d] <= m;
       v(c("userShowMin", 1, 1440) && c("seenShowMin", 0, 1440) && c("adminKeepHours", 1, 720), "Minutes/hours out of range."), v(Object.keys(o).every((d) => ["userShowMin", "seenShowMin", "adminKeepHours", "updatedAt"].includes(d)), "Unknown setting.");
       return;
     }
     if (r[0] === "settings" && r.length === 2 && r[1] === "lotvideo") {
-      if (v(Ce(e, ["super"]), "Not allowed."), n === "delete") return;
+      if (v(Ie(e, ["super"]), "Not allowed."), n === "delete") return;
       v(Object.keys(o).every((c) => ["on", "playlist", "updatedAt"].includes(c)), "Unknown setting."), v(o.on === void 0 || typeof o.on == "boolean", "Invalid switch."), v(o.playlist === void 0 || o.playlist === "" || Ke(o.playlist) && /^[A-Za-z0-9_-]{10,64}$/.test(o.playlist), "Playlist ID looks wrong.");
       return;
     }
     if (r[0] === "settings" && r.length === 2 && r[1] === "wheel") {
-      if (v(Ce(e, ["super"]), "Not allowed."), n === "delete") return;
+      if (v(Ie(e, ["super"]), "Not allowed."), n === "delete") return;
       v(Object.keys(o).every((d) => ["enabled", "dailyFree", "perReferral", "maxExtraPerDay", "prizes", "updatedAt"].includes(d)), "Unknown setting."), v(o.enabled === void 0 || typeof o.enabled == "boolean", "Invalid switch.");
       let c = (d, u, m) => o[d] === void 0 || me(o[d]) && Number.isInteger(o[d]) && o[d] >= u && o[d] <= m;
       v(c("dailyFree", 0, 5) && c("perReferral", 0, 5) && c("maxExtraPerDay", 0, 20), "Spin counts out of range."), v(Array.isArray(o.prizes) && o.prizes.length >= 2 && o.prizes.length <= 12 && o.prizes.every((d) => d && typeof d == "object" && me(d.amount) && d.amount >= 0 && d.amount <= 1e5 && me(d.weight) && Number.isInteger(d.weight) && d.weight >= 1 && d.weight <= 1e5 && (d.label === void 0 || Ke(d.label) && d.label.length <= 14)), "Prizes: 2\u201312, amount 0\u2013100,000, chance 1\u2013100,000.");
@@ -3483,7 +3483,7 @@ var zc = I((Wc) => {
     }
     if (r[0] === "settings" && r.length === 2) {
       let c = r[1];
-      v(c === "support" && Ce(e, ["super", "support"]) || c === "content" && Ce(e, ["super", "content", "support"]) || c === "site" && Ce(e, ["super", "finance"]) || !["support", "content", "site"].includes(c) && Ce(e, ["super"]), "Not allowed.");
+      v(c === "support" && Ie(e, ["super", "support"]) || c === "content" && Ie(e, ["super", "content", "support"]) || c === "site" && Ie(e, ["super", "finance"]) || !["support", "content", "site"].includes(c) && Ie(e, ["super"]), "Not allowed.");
       return;
     }
     throw Kc("Not allowed.");
@@ -3518,9 +3518,9 @@ var zc = I((Wc) => {
 });
 
 // src/rotation.js
-var Xc = I((on) => {
+var Xc = C((on) => {
   "use strict";
-  var { onCall: Vo } = z(), { onSchedule: Nm } = ua(), qe = x(), hs = po(), { db: Qe, FieldValue: Im, HttpsError: zo, REGION: gs } = qe, ys = hs.n0, Vc = async () => {
+  var { onCall: Vo } = z(), { onSchedule: Nm } = ua(), qe = x(), hs = po(), { db: Qe, FieldValue: Cm, HttpsError: zo, REGION: gs } = qe, ys = hs.n0, Vc = async () => {
     let e = await qe.siteSettings();
     return Math.max(1, ys((e.deposit || {}).min) || 1);
   }, Yc = (e) => e && typeof e.toMillis == "function" ? e.toMillis() : ys(e);
@@ -3536,7 +3536,7 @@ var Xc = I((on) => {
         if (!d.createdAt || Yc(d.createdAt) > e - o * 36e5) continue;
         await Qe.runTransaction(async (m) => {
           let l = await m.get(c.ref);
-          return !l.exists || l.data().status !== "pending" ? !1 : (d.accountId && await hs.rotateTx(m, d.methodId, { now: e, min: t, settle: { accountId: d.accountId, amount: d.amount, outcome: "release" } }), m.update(c.ref, { status: "expired", note: "Expired: not reviewed in time", reviewedAt: Im.serverTimestamp(), reviewedBy: "system" }), qe.notify(m, d.uid, "Deposit expired", "Your deposit request expired. Please contact support if you already paid.", "deposit"), qe.bumpStats(m, { pendingDeposits: -1 }), qe.audit(m, "system", "deposit_expired", { depositId: c.id, amount: d.amount }), !0);
+          return !l.exists || l.data().status !== "pending" ? !1 : (d.accountId && await hs.rotateTx(m, d.methodId, { now: e, min: t, settle: { accountId: d.accountId, amount: d.amount, outcome: "release" } }), m.update(c.ref, { status: "expired", note: "Expired: not reviewed in time", reviewedAt: Cm.serverTimestamp(), reviewedBy: "system" }), qe.notify(m, d.uid, "Deposit expired", "Your deposit request expired. Please contact support if you already paid.", "deposit"), qe.bumpStats(m, { pendingDeposits: -1 }), qe.audit(m, "system", "deposit_expired", { depositId: c.id, amount: d.amount }), !0);
         }) && r++;
       }
     }
@@ -3549,10 +3549,10 @@ var Xc = I((on) => {
     let t = qe.authUid(e), a = e.auth.token.admin === !0 && (["super", "finance"].includes(e.auth.token.role) || e.auth.token.role === "staff" && Ua().limOf(e.auth.token).includes("payments")), n = Qe.doc("system/paymentTick"), s = await n.get(), o = s.exists ? ys(s.data().at) : 0;
     return !(a && (e.data || {}).force) && Date.now() - o < 45e3 ? { ok: !0, skipped: !0 } : (await n.set({ at: Date.now(), by: t }, { merge: !0 }), { ok: !0, ...await Jc() });
   });
-  var Cm = ["activate", "pause", "resume", "reset"];
+  var Im = ["activate", "pause", "resume", "reset"];
   on.paymentAccountAction = Vo({ region: gs }, async (e) => {
     let t = qe.requireRole(e, ["super", "finance"]), a = e.data || {}, n = qe.str(a.accountId, { max: 120, label: "Account" }), s = a.action;
-    if (!Cm.includes(s)) throw qe.bad("Invalid action.");
+    if (!Im.includes(s)) throw qe.bad("Invalid action.");
     let o = await Vc(), i = await Qe.doc(`paymentAccounts/${n}`).get();
     if (!i.exists) throw new zo("not-found", "Account not found.");
     let c = i.data().methodId;
@@ -3582,7 +3582,7 @@ var Xc = I((on) => {
 });
 
 // src/payout.js
-var Qc = I((We) => {
+var Qc = C((We) => {
   "use strict";
   var { onCall: et } = z(), D = x(), Jo = ko(), rn = ha().helpers, { db: se, FieldValue: be, HttpsError: _e, REGION: tt } = D, Yo = () => $t().__ctl, Em = () => ja().__tga, Dm = async (e) => {
     try {
@@ -3789,9 +3789,9 @@ var Qc = I((We) => {
 });
 
 // src/community.js
-var od = I((Na) => {
+var od = C((Na) => {
   "use strict";
-  var { onCall: un } = z(), Y = x(), { db: oe, FieldValue: ed, HttpsError: Zo, REGION: ln } = Y, ad = 24 * 36e5, Rm = 6 * 36e5, td = (e) => new Date(e + Rm).toISOString().slice(0, 10), dn = (e) => e && typeof e == "object" && e.__ts ? e.__ts : e && e.toMillis ? e.toMillis() : typeof e == "number" ? e : 0, L = (e) => {
+  var { onCall: un } = z(), Y = x(), { db: oe, FieldValue: ed, HttpsError: Zo, REGION: ln } = Y, ad = 24 * 36e5, Rm = 6 * 36e5, td = (e) => new Date(e + Rm).toISOString().slice(0, 10), dn = (e) => e && typeof e == "object" && e.__ts ? e.__ts : e && e.toMillis ? e.toMillis() : typeof e == "number" ? e : 0, P = (e) => {
     let t = Number(e);
     return Number.isFinite(t) ? t : 0;
   }, Om = ["super", "finance", "support"];
@@ -3799,9 +3799,9 @@ var od = I((Na) => {
     let e = await oe.doc("settings/content").get();
     return e.exists ? e.data() : {};
   }
-  var Um = (e) => (Array.isArray(e) ? e : []).slice(0, 7).map((t) => Math.max(0, Math.min(1e5, Math.round(L(t)))));
+  var Um = (e) => (Array.isArray(e) ? e : []).slice(0, 7).map((t) => Math.max(0, Math.min(1e5, Math.round(P(t)))));
   function sd(e, t, a) {
-    let n = Um(e && e.rewards), s = !!(e && e.enabled) && n.some((m) => m > 0), o = td(a), r = td(a - ad), i = t ? L(t.streak) : 0, c = t ? t.lastDay : "", d = c === o;
+    let n = Um(e && e.rewards), s = !!(e && e.enabled) && n.some((m) => m > 0), o = td(a), r = td(a - ad), i = t ? P(t.streak) : 0, c = t ? t.lastDay : "", d = c === o;
     !d && c !== r && (i = 0);
     let u = i % 7;
     return { enabled: s, rewards: n, streak: i, claimedToday: d, today: o, nextIndex: u, lastDay: c || "" };
@@ -3819,10 +3819,10 @@ var od = I((Na) => {
       let d = Date.now(), u = sd((r.exists ? r.data() : {}).checkin, c.exists ? c.data() : null, d);
       if (!u.enabled) throw new Zo("failed-precondition", "Daily check-in is not available right now.");
       if (u.claimedToday) throw new Zo("failed-precondition", "You already checked in today. Come back tomorrow.");
-      n = u.nextIndex, s = u.streak + 1, a = Y.round2(u.rewards[n] || 0), a > 0 && (Y.applyDelta(o, i.ref, { main: a }), Y.ledger(o, { uid: t, type: "bonus", direction: "in", amount: a, bucket: "main", note: `Daily check-in \xB7 day ${n + 1}`, ref: "checkin" }), Y.bumpStats(o, { bonusPaid: a })), o.set(c.ref, { uid: t, bonusId: "checkin", lastDay: u.today, streak: s, best: Math.max(s, L(c.exists ? c.data().best : 0)), lastClaimAt: ed.serverTimestamp(), lastClaimMs: d, lastAmount: a, count: ed.increment(1) }, { merge: !0 });
+      n = u.nextIndex, s = u.streak + 1, a = Y.round2(u.rewards[n] || 0), a > 0 && (Y.applyDelta(o, i.ref, { main: a }), Y.ledger(o, { uid: t, type: "bonus", direction: "in", amount: a, bucket: "main", note: `Daily check-in \xB7 day ${n + 1}`, ref: "checkin" }), Y.bumpStats(o, { bonusPaid: a })), o.set(c.ref, { uid: t, bonusId: "checkin", lastDay: u.today, streak: s, best: Math.max(s, P(c.exists ? c.data().best : 0)), lastClaimAt: ed.serverTimestamp(), lastClaimMs: d, lastAmount: a, count: ed.increment(1) }, { merge: !0 });
     }), { ok: !0, amount: a, day: n, streak: s };
   });
-  var Pm = (e) => {
+  var Lm = (e) => {
     let t = String(e || "").trim();
     return t ? t.slice(0, Math.min(2, t.length)) + "***" : "Player";
   }, cn = { at: 0, data: null };
@@ -3830,23 +3830,23 @@ var od = I((Na) => {
     Y.authUid(e);
     let t = (await nd()).board || {};
     if (!t.enabled) return { enabled: !1, weekly: [], latest: [] };
-    if (cn.data && Date.now() - cn.at < 6e4 && cn.min === L(t.minShow)) return cn.data;
-    let a = Math.max(0, L(t.minShow)), n = Date.now() - 7 * ad, o = (await oe.collection("transactions").where("type", "in", ["win", "game_win"]).where("createdAt", ">=", n).orderBy("createdAt", "desc").limit(4e3).get()).docs.map((l) => l.data()).filter((l) => L(l.amount) >= a && L(l.amount) > 0), r = /* @__PURE__ */ new Map();
+    if (cn.data && Date.now() - cn.at < 6e4 && cn.min === P(t.minShow)) return cn.data;
+    let a = Math.max(0, P(t.minShow)), n = Date.now() - 7 * ad, o = (await oe.collection("transactions").where("type", "in", ["win", "game_win"]).where("createdAt", ">=", n).orderBy("createdAt", "desc").limit(4e3).get()).docs.map((l) => l.data()).filter((l) => P(l.amount) >= a && P(l.amount) > 0), r = /* @__PURE__ */ new Map();
     for (let l of o) {
       let f = r.get(l.uid);
-      (!f || L(l.amount) > f.amount) && r.set(l.uid, { uid: l.uid, amount: L(l.amount), game: l.note || "" });
+      (!f || P(l.amount) > f.amount) && r.set(l.uid, { uid: l.uid, amount: P(l.amount), game: l.note || "" });
     }
     let i = [...r.values()].sort((l, f) => f.amount - l.amount).slice(0, 10), c = o.slice(0, 20), d = [.../* @__PURE__ */ new Set([...i.map((l) => l.uid), ...c.map((l) => l.uid)])], u = /* @__PURE__ */ new Map();
     await Promise.all(d.map(async (l) => {
       let f = await oe.doc(`users/${l}`).get(), p = f.exists ? f.data() : {};
-      u.set(l, Pm(p.username || p.name));
+      u.set(l, Lm(p.username || p.name));
     }));
     let m = {
       enabled: !0,
       weekly: i.map((l) => ({ name: u.get(l.uid), amount: l.amount, game: l.game })),
-      latest: c.map((l) => ({ name: u.get(l.uid), amount: L(l.amount), game: l.note || "", at: dn(l.createdAt) }))
+      latest: c.map((l) => ({ name: u.get(l.uid), amount: P(l.amount), game: l.note || "", at: dn(l.createdAt) }))
     };
-    return cn = { at: Date.now(), data: m, min: L(t.minShow) }, m;
+    return cn = { at: Date.now(), data: m, min: P(t.minShow) }, m;
   });
   var at = ["main", "winning", "referral", "commission"];
   Na.adminReconcile = un({ region: ln, timeoutSeconds: 120 }, async (e) => {
@@ -3855,7 +3855,7 @@ var od = I((Na) => {
     for (let u of n.docs) {
       let m = u.data();
       if (!m.uid) continue;
-      let l = L(m.amount) * (m.direction === "out" ? -1 : 1), f = at.includes(m.bucket) ? m.bucket : "main", p = s.get(m.uid) || { main: 0, winning: 0, referral: 0, commission: 0 };
+      let l = P(m.amount) * (m.direction === "out" ? -1 : 1), f = at.includes(m.bucket) ? m.bucket : "main", p = s.get(m.uid) || { main: 0, winning: 0, referral: 0, commission: 0 };
       p[f] += l, s.set(m.uid, p);
     }
     let o = await oe.collection("userBooks").limit(5e4).get();
@@ -3863,17 +3863,17 @@ var od = I((Na) => {
       let m = u.data().carry;
       if (!m) continue;
       let l = s.get(u.id) || { main: 0, winning: 0, referral: 0, commission: 0 };
-      for (let f of at) l[f] += L(m[f]);
+      for (let f of at) l[f] += P(m[f]);
       s.set(u.id, l);
     }
     let r = n.docs.length >= t, i = { main: 0, winning: 0, referral: 0, commission: 0 }, c = [];
     for (let u of a.docs) {
       let m = u.data(), l = m.balances || {};
-      for (let h of at) i[h] += L(l[h]);
+      for (let h of at) i[h] += P(l[h]);
       let f = s.get(u.id) || { main: 0, winning: 0, referral: 0, commission: 0 }, p = {}, w = !1;
       for (let h of at)
-        p[h] = Y.round2(L(l[h]) - f[h]), Math.abs(p[h]) >= 0.01 && (w = !0);
-      w && c.push({ uid: u.id, name: m.username || m.name || m.email || u.id, balances: at.reduce((h, g) => ({ ...h, [g]: Y.round2(L(l[g])) }), {}), ledger: at.reduce((h, g) => ({ ...h, [g]: Y.round2(f[g]) }), {}), diff: p });
+        p[h] = Y.round2(P(l[h]) - f[h]), Math.abs(p[h]) >= 0.01 && (w = !0);
+      w && c.push({ uid: u.id, name: m.username || m.name || m.email || u.id, balances: at.reduce((h, g) => ({ ...h, [g]: Y.round2(P(l[g])) }), {}), ledger: at.reduce((h, g) => ({ ...h, [g]: Y.round2(f[g]) }), {}), diff: p });
     }
     c.sort((u, m) => Math.max(...at.map((l) => Math.abs(m.diff[l]))) - Math.max(...at.map((l) => Math.abs(u.diff[l]))));
     let d = (await oe.doc("stats/global").get()).data() || {};
@@ -3884,9 +3884,9 @@ var od = I((Na) => {
       partial: r,
       totals: at.reduce((u, m) => ({ ...u, [m]: Y.round2(i[m]) }), {}),
       allBalances: Y.round2(at.reduce((u, m) => u + i[m], 0)),
-      deposits: L(d.totalDeposits),
-      withdrawals: L(d.totalWithdrawals),
-      bonusPaid: L(d.bonusPaid),
+      deposits: P(d.totalDeposits),
+      withdrawals: P(d.totalWithdrawals),
+      bonusPaid: P(d.bonusPaid),
       mismatched: c.length,
       diffs: c.slice(0, 50)
     };
@@ -3902,24 +3902,24 @@ var od = I((Na) => {
       oe.collection("loginHistory").where("uid", "==", t).orderBy("at", "desc").limit(10).get(),
       oe.collection("referrals").where("referrerUid", "==", t).limit(500).get(),
       oe.doc(`bonusClaims/${t}_checkin`).get()
-    ]), u = await oe.doc(`userBooks/${t}`).get(), m = u.exists ? u.data() : {}, l = (w, h) => w.filter((g) => h(g.data())).reduce((g, T) => g + L(T.data().amount), 0), f = o.docs, p = r.docs;
+    ]), u = await oe.doc(`userBooks/${t}`).get(), m = u.exists ? u.data() : {}, l = (w, h) => w.filter((g) => h(g.data())).reduce((g, T) => g + P(T.data().amount), 0), f = o.docs, p = r.docs;
     return {
       user: { uid: t, name: n.name || "", username: n.username || "", email: n.email || "", phone: n.phone || "", status: n.status || "active", role: n.role || "user", createdAt: dn(n.createdAt), lastLoginAt: dn(n.lastLoginAt), referredBy: n.referredBy || "" },
-      balances: at.reduce((w, h) => ({ ...w, [h]: Y.round2(L((n.balances || {})[h])) }), {}),
+      balances: at.reduce((w, h) => ({ ...w, [h]: Y.round2(P((n.balances || {})[h])) }), {}),
       totals: {
-        deposited: Y.round2(Math.max(L(m.dep), l(f, (w) => w.status === "approved"))),
-        depositCount: Math.max(L(m.depN), f.filter((w) => w.data().status === "approved").length),
-        withdrawn: Y.round2(Math.max(L(m.wd), l(p, (w) => w.status === "approved" || w.status === "paid"))),
-        withdrawCount: Math.max(L(m.wdN), p.filter((w) => ["approved", "paid"].includes(w.data().status)).length),
+        deposited: Y.round2(Math.max(P(m.dep), l(f, (w) => w.status === "approved"))),
+        depositCount: Math.max(P(m.depN), f.filter((w) => w.data().status === "approved").length),
+        withdrawn: Y.round2(Math.max(P(m.wd), l(p, (w) => w.status === "approved" || w.status === "paid"))),
+        withdrawCount: Math.max(P(m.wdN), p.filter((w) => ["approved", "paid"].includes(w.data().status)).length),
         pendingDeposits: f.filter((w) => w.data().status === "pending").length,
         pendingWithdraws: p.filter((w) => w.data().status === "pending").length,
         referrals: c.size,
-        checkinStreak: d.exists ? L(d.data().streak) : 0
+        checkinStreak: d.exists ? P(d.data().streak) : 0
       },
-      books: { dep: Y.round2(m.dep), depN: L(m.depN), wd: Y.round2(m.wd), wdN: L(m.wdN), bonus: Y.round2(m.bonus), bet: Y.round2(m.bet), win: Y.round2(m.win), firstDep: L(m.firstDep), lastDep: L(m.lastDep), lastWd: L(m.lastWd) },
+      books: { dep: Y.round2(m.dep), depN: P(m.depN), wd: Y.round2(m.wd), wdN: P(m.wdN), bonus: Y.round2(m.bonus), bet: Y.round2(m.bet), win: Y.round2(m.win), firstDep: P(m.firstDep), lastDep: P(m.lastDep), lastWd: P(m.lastWd) },
       ledger: s.docs.map((w) => {
         let h = w.data();
-        return { type: h.type, direction: h.direction, amount: L(h.amount), bucket: h.bucket, note: h.note || "", at: dn(h.createdAt) };
+        return { type: h.type, direction: h.direction, amount: P(h.amount), bucket: h.bucket, note: h.note || "", at: dn(h.createdAt) };
       }),
       logins: i.docs.map((w) => {
         let h = w.data();
@@ -3930,42 +3930,42 @@ var od = I((Na) => {
 });
 
 // src/v50.js
-var er = I((na) => {
+var er = C((na) => {
   "use strict";
-  var { onCall: fn } = z(), Ia = x(), { db: aa, HttpsError: mn, REGION: pn } = Ia, As = () => globalThis.__ENV || process.env, Qo = 864e5, Lt = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, Pt = (e, t) => String(e ?? "").trim().slice(0, t), Lm = ["domain", "hosting", "vps", "database", "email", "cdn", "game", "bot", "other"], cd = { fetch: (...e) => fetch(...e) }, Bm = (e, t) => ({
+  var { onCall: fn } = z(), Ca = x(), { db: aa, HttpsError: mn, REGION: pn } = Ca, As = () => globalThis.__ENV || process.env, Qo = 864e5, Pt = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, Lt = (e, t) => String(e ?? "").trim().slice(0, t), Pm = ["domain", "hosting", "vps", "database", "email", "cdn", "game", "bot", "other"], cd = { fetch: (...e) => fetch(...e) }, Bm = (e, t) => ({
     id: t,
-    name: Pt(e.name, 60),
-    kind: Lm.includes(e.kind) ? e.kind : "other",
-    domain: Pt(e.domain, 100).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""),
-    cost: Math.max(0, Lt(e.cost)),
+    name: Lt(e.name, 60),
+    kind: Pm.includes(e.kind) ? e.kind : "other",
+    domain: Lt(e.domain, 100).toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, ""),
+    cost: Math.max(0, Pt(e.cost)),
     currency: e.currency === "USD" ? "USD" : "BDT",
-    cycleDays: Math.max(0, Math.min(1100, Math.floor(Lt(e.cycleDays)))),
-    due: Lt(e.due),
-    url: /^https:\/\//.test(String(e.url || "")) ? Pt(e.url, 300) : "",
-    note: Pt(e.note, 200),
-    why: Pt(e.why, 160),
+    cycleDays: Math.max(0, Math.min(1100, Math.floor(Pt(e.cycleDays)))),
+    due: Pt(e.due),
+    url: /^https:\/\//.test(String(e.url || "")) ? Lt(e.url, 300) : "",
+    note: Lt(e.note, 200),
+    why: Lt(e.why, 160),
     auto: !!e.auto
   });
-  na.svcList = fn({ region: pn }, async (e) => (Ia.requireRole(e, ["super"]), { items: (await aa.collection("services").limit(100).get()).docs.map((a) => ({ ...a.data(), id: a.id })), at: Date.now(), tg: !!(As().TELEGRAM_ADMIN_BOT_TOKEN && As().TELEGRAM_ADMIN_CHAT_ID) }));
+  na.svcList = fn({ region: pn }, async (e) => (Ca.requireRole(e, ["super"]), { items: (await aa.collection("services").limit(100).get()).docs.map((a) => ({ ...a.data(), id: a.id })), at: Date.now(), tg: !!(As().TELEGRAM_ALERT_BOT_TOKEN && As().TELEGRAM_ALERT_CHAT_ID) }));
   na.svcSave = fn({ region: pn }, async (e) => {
-    Ia.requireRole(e, ["super"]);
-    let t = e.data || {}, a = Pt(t.id, 40) || aa.collection("services").doc().id, n = Bm(t, a);
+    Ca.requireRole(e, ["super"]);
+    let t = e.data || {}, a = Lt(t.id, 40) || aa.collection("services").doc().id, n = Bm(t, a);
     if (!n.name) throw new mn("invalid-argument", "\u09A8\u09BE\u09AE \u09A6\u09BF\u09A8\u0964");
     if (!n.due && !(n.kind === "domain" && n.domain)) throw new mn("invalid-argument", "\u09AA\u09B0\u09C7\u09B0 \u09AC\u09BF\u09B2\u09C7\u09B0 \u09A4\u09BE\u09B0\u09BF\u0996 \u09A6\u09BF\u09A8\u0964");
     return n.updatedAt = Date.now(), await aa.doc(`services/${a}`).set(n, { merge: !0 }), { ok: !0, id: a };
   });
   na.svcRenewed = fn({ region: pn }, async (e) => {
-    Ia.requireRole(e, ["super"]);
-    let t = Pt((e.data || {}).id, 40);
+    Ca.requireRole(e, ["super"]);
+    let t = Lt((e.data || {}).id, 40);
     if (!t) throw new mn("invalid-argument", "\u0986\u0987\u09A1\u09BF \u09A8\u09C7\u0987\u0964");
     let a = aa.doc(`services/${t}`), n = await a.get();
     if (!n.exists) throw new mn("not-found", "\u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964");
-    let s = n.data(), o = Lt(s.cycleDays) || 30, r = Math.max(Lt(s.due), Date.now());
+    let s = n.data(), o = Pt(s.cycleDays) || 30, r = Math.max(Pt(s.due), Date.now());
     return await a.set({ due: r + o * Qo, warned: [], lastRenewedAt: Date.now() }, { merge: !0 }), { ok: !0, due: r + o * Qo };
   });
   na.svcDelete = fn({ region: pn }, async (e) => {
-    Ia.requireRole(e, ["super"]);
-    let t = Pt((e.data || {}).id, 40);
+    Ca.requireRole(e, ["super"]);
+    let t = Lt((e.data || {}).id, 40);
     if (!t) throw new mn("invalid-argument", "\u0986\u0987\u09A1\u09BF \u09A8\u09C7\u0987\u0964");
     return await aa.doc(`services/${t}`).delete(), { ok: !0 };
   });
@@ -3980,7 +3980,7 @@ var er = I((na) => {
     }
   }
   var jm = async (e) => {
-    let t = As().TELEGRAM_ADMIN_BOT_TOKEN, a = As().TELEGRAM_ADMIN_CHAT_ID;
+    let t = As().TELEGRAM_ALERT_BOT_TOKEN, a = As().TELEGRAM_ALERT_CHAT_ID;
     if (!t || !a) return !1;
     try {
       let s = await (await cd.fetch(`https://api.telegram.org/bot${t}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: a, text: e, parse_mode: "HTML", disable_web_page_preview: !0 }) })).json();
@@ -3990,13 +3990,13 @@ var er = I((na) => {
     }
   }, rd = (e) => String(e ?? "").replace(/[&<>]/g, (t) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[t]), id = (e) => String(e).replace(/\d/g, (t) => "\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF"[t]);
   async function dd(e) {
-    let t = aa.doc("settings/svcCheck"), a = await t.get(), n = a.exists ? Lt(a.data().at) : 0;
+    let t = aa.doc("settings/svcCheck"), a = await t.get(), n = a.exists ? Pt(a.data().at) : 0;
     if (!e && Date.now() - n < 3 * 36e5) return { skipped: !0 };
     await t.set({ at: Date.now() }, { merge: !0 });
     let s = await aa.collection("services").limit(100).get(), o = 0, r = 0;
     for (let i of s.docs) {
-      let c = i.data(), d = Lt(c.due);
-      if (c.kind === "domain" && c.domain && Date.now() - Lt(c.rdapAt) > 12 * 36e5) {
+      let c = i.data(), d = Pt(c.due);
+      if (c.kind === "domain" && c.domain && Date.now() - Pt(c.rdapAt) > 12 * 36e5) {
         let w = await xm(c.domain), h = { rdapAt: Date.now() };
         w && (h.due = w, h.auto = !0, d = w, r++), await i.ref.set(h, { merge: !0 });
       }
@@ -4012,12 +4012,12 @@ ${rd(c.url)}` : ""}`) && (await i.ref.set({ warned: l.concat(m) }, { merge: !0 }
     }
     return { ok: !0, sent: o, updated: r };
   }
-  na.svcCheck = fn({ region: pn, timeoutSeconds: 60 }, async (e) => (Ia.requireRole(e, ["super"]), dd(!0)));
+  na.svcCheck = fn({ region: pn, timeoutSeconds: 60 }, async (e) => (Ca.requireRole(e, ["super"]), dd(!0)));
   na.__v50 = { runSvc: dd };
 });
 
 // src/books.js
-var Ss = I((Ca) => {
+var Ss = C((Ia) => {
   "use strict";
   var { onCall: ar } = z(), { onSchedule: qm } = ua(), hn = x(), { db: Gm, HttpsError: Fm, REGION: ks } = hn, fe = null;
   try {
@@ -4028,7 +4028,7 @@ var Ss = I((Ca) => {
   var nr = 864e5, fd = 6 * 36e5, gn = (e) => new Date(e + fd).toISOString().slice(0, 10), Hm = (e) => Date.parse(e + "T00:00:00Z") - fd, M = (e) => {
     let t = Number(e);
     return Number.isFinite(t) ? t : 0;
-  }, Pe = (e) => Math.round(M(e) * 100) / 100, Km = (e, t = "createdAt") => {
+  }, Le = (e) => Math.round(M(e) * 100) / 100, Km = (e, t = "createdAt") => {
     let a = e && e[t];
     return a && typeof a == "object" && a.__ts ? a.__ts : typeof a == "number" ? a : 0;
   }, Wm = ["bet", "win", "game_bet", "game_win", "game_refund", "game_win_reversal"], sr = ["super", "finance"], Ue = (e) => `coalesce((data->'${e}'->>'__ts')::numeric::bigint, case when jsonb_typeof(data->'${e}') = 'number' then (data->>'${e}')::numeric::bigint end, 0)`, ud = (e) => String(e || "other").trim().toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 24) || "other", zm = (e) => {
@@ -4077,7 +4077,7 @@ var Ss = I((Ca) => {
   var Vm = /* @__PURE__ */ new Set(["firstDep", "firstAt"]), Ym = /* @__PURE__ */ new Set(["lastDep", "lastWd", "lastAt"]);
   function yn(e, t) {
     for (let [a, n] of Object.entries(t))
-      n != null && (typeof n == "number" ? Vm.has(a) ? e[a] = e[a] ? Math.min(e[a], n) : n : Ym.has(a) ? e[a] = Math.max(M(e[a]), n) : e[a] = Pe(M(e[a]) + n) : typeof n == "object" ? (e[a] = e[a] && typeof e[a] == "object" ? e[a] : {}, yn(e[a], n)) : typeof n == "string" && (e[a] || (e[a] = n)));
+      n != null && (typeof n == "number" ? Vm.has(a) ? e[a] = e[a] ? Math.min(e[a], n) : n : Ym.has(a) ? e[a] = Math.max(M(e[a]), n) : e[a] = Le(M(e[a]) + n) : typeof n == "object" ? (e[a] = e[a] && typeof e[a] == "object" ? e[a] : {}, yn(e[a], n)) : typeof n == "string" && (e[a] || (e[a] = n)));
     return e;
   }
   async function Jm(e, t) {
@@ -4150,30 +4150,30 @@ var Ss = I((Ca) => {
   function tr(e, t) {
     e = e || {};
     let a = { ...e };
-    return delete a.depU, delete a.wdU, a.depUsers = e.depU ? Object.keys(e.depU).length : void 0, a.wdUsers = e.wdU ? Object.keys(e.wdU).length : void 0, a.netCash = Pe(M(e.dep) - M(e.depRef) - M(e.wdNet)), Object.assign(a, t || {});
+    return delete a.depU, delete a.wdU, a.depUsers = e.depU ? Object.keys(e.depU).length : void 0, a.wdUsers = e.wdU ? Object.keys(e.wdU).length : void 0, a.netCash = Le(M(e.dep) - M(e.depRef) - M(e.wdNet)), Object.assign(a, t || {});
   }
-  Ca.booksTick = qm({ region: ks, schedule: "every 15 minutes", timeZone: "Asia/Dhaka", timeoutSeconds: 120 }, async () => {
+  Ia.booksTick = qm({ region: ks, schedule: "every 15 minutes", timeZone: "Asia/Dhaka", timeoutSeconds: 120 }, async () => {
     await _s();
     try {
       await er().__v50.runSvc(!1);
     } catch {
     }
   });
-  Ca.adminBooks = ar({ region: ks, timeoutSeconds: 120 }, async (e) => {
+  Ia.adminBooks = ar({ region: ks, timeoutSeconds: 120 }, async (e) => {
     hn.requireRole(e, sr);
     let t = e.data || {};
     if (!fe || !fe.sql) throw new Fm("unavailable", "Database not ready.");
     let a = await _s().catch((w) => ({ ok: !1, error: String(w.message || w) })), n = /^\d{4}-\d{2}-\d{2}$/, s = n.test(t.from || "") ? t.from : null, o = n.test(t.to || "") ? t.to : gn(Date.now()), [r] = await fe.sql`select data from public.docs where path = 'books/all'`, i = s || gn(Date.now() - 365 * nr), c = await fe.sql`select id, data from public.docs where collection = 'books' and id >= ${"d_" + i} and id <= ${"d_" + o} order by id`, d = s ? tr(Zm(c.map((w) => w.data)), {
       depUsers: new Set(c.flatMap((w) => Object.keys(w.data.depU || {}))).size,
       wdUsers: new Set(c.flatMap((w) => Object.keys(w.data.wdU || {}))).size
-    }) : null, u = c.slice(-62).map((w) => ({ day: w.id.slice(2), dep: Pe(w.data.dep), wd: Pe(w.data.wdNet), depN: M(w.data.depN), wdN: M(w.data.wdN) })), [m] = await fe.sql`select count(*) filter (where (data->>'depN')::numeric > 0)::int as dep, count(*) filter (where (data->>'wdN')::numeric > 0)::int as wd from public.docs where collection = 'userBooks'`, [l] = await fe.sql`select coalesce(sum(coalesce((data->'balances'->>'main')::numeric,0) + coalesce((data->'balances'->>'winning')::numeric,0) + coalesce((data->'balances'->>'referral')::numeric,0) + coalesce((data->'balances'->>'commission')::numeric,0)),0)::float as b, count(*)::int as n from public.docs where collection = 'users'`, f = await fe.sql`select collection, count(*)::int as n, coalesce(sum((data->>'amount')::numeric),0)::float as a from public.docs where collection in ('deposits','withdrawals') and data->>'status' = 'pending' group by collection`, p = Object.fromEntries(f.map((w) => [w.collection, { n: w.n, a: Pe(w.a) }]));
+    }) : null, u = c.slice(-62).map((w) => ({ day: w.id.slice(2), dep: Le(w.data.dep), wd: Le(w.data.wdNet), depN: M(w.data.depN), wdN: M(w.data.wdN) })), [m] = await fe.sql`select count(*) filter (where (data->>'depN')::numeric > 0)::int as dep, count(*) filter (where (data->>'wdN')::numeric > 0)::int as wd from public.docs where collection = 'userBooks'`, [l] = await fe.sql`select coalesce(sum(coalesce((data->'balances'->>'main')::numeric,0) + coalesce((data->'balances'->>'winning')::numeric,0) + coalesce((data->'balances'->>'referral')::numeric,0) + coalesce((data->'balances'->>'commission')::numeric,0)),0)::float as b, count(*)::int as n from public.docs where collection = 'users'`, f = await fe.sql`select collection, count(*)::int as n, coalesce(sum((data->>'amount')::numeric),0)::float as a from public.docs where collection in ('deposits','withdrawals') and data->>'status' = 'pending' group by collection`, p = Object.fromEntries(f.map((w) => [w.collection, { n: w.n, a: Le(w.a) }]));
     return {
       all: tr(r ? r.data : {}, { depUsers: m.dep, wdUsers: m.wd }),
       period: d,
       from: s,
       to: o,
       series: u,
-      balances: Pe(l.b),
+      balances: Le(l.b),
       players: l.n,
       pending: { deposits: p.deposits || { n: 0, a: 0 }, withdrawals: p.withdrawals || { n: 0, a: 0 } },
       upTo: a.upTo || await hd(),
@@ -4181,7 +4181,7 @@ var Ss = I((Ca) => {
       firstDay: (await fe.sql`select min(id) as d from public.docs where collection = 'books' and id like 'd\\_%'`)[0].d
     };
   });
-  Ca.adminBooksUsers = ar({ region: ks }, async (e) => {
+  Ia.adminBooksUsers = ar({ region: ks }, async (e) => {
     hn.requireRole(e, sr);
     let t = e.data || {}, a = ["dep", "wd", "net", "bonus"].includes(t.sort) ? t.sort : "dep", n = String(t.q || "").trim().slice(0, 40), s = a === "net" ? "coalesce((b.data->>'dep')::numeric,0) - coalesce((b.data->>'wd')::numeric,0)" : `coalesce((b.data->>'${a}')::numeric,0)`, o = "%" + n.replace(/[%_\\]/g, (i) => "\\" + i) + "%", r = await fe.sql.unsafe(`select b.id, b.data, u.data->>'username' as username, u.data->>'name' as name, u.data->>'phone' as phone from public.docs b
     left join public.docs u on u.path = 'users/' || b.id where b.collection = 'userBooks' ${n ? "and (u.data->>'username' ilike $1 or u.data->>'name' ilike $1 or u.data->>'phone' ilike $1 or b.id = $2)" : ""}
@@ -4190,18 +4190,18 @@ var Ss = I((Ca) => {
       uid: i.id,
       username: i.username || "",
       name: i.name || "",
-      dep: Pe(i.data.dep),
+      dep: Le(i.data.dep),
       depN: M(i.data.depN),
-      wd: Pe(i.data.wd),
+      wd: Le(i.data.wd),
       wdN: M(i.data.wdN),
-      bonus: Pe(i.data.bonus),
-      bet: Pe(i.data.bet),
-      win: Pe(i.data.win),
-      lot: Pe(M(i.data.lotSell) - M(i.data.lotWin)),
+      bonus: Le(i.data.bonus),
+      bet: Le(i.data.bet),
+      win: Le(i.data.win),
+      lot: Le(M(i.data.lotSell) - M(i.data.lotWin)),
       firstDep: M(i.data.firstDep),
       lastDep: M(i.data.lastDep),
       lastWd: M(i.data.lastWd),
-      net: Pe(M(i.data.dep) - M(i.data.wd))
+      net: Le(M(i.data.dep) - M(i.data.wd))
     })) };
   });
   var ld = {
@@ -4227,7 +4227,7 @@ var Ss = I((Ca) => {
       n = r.net, s = -1;
     } else a === "deposit" || a === "lottery" || a === "fee" ? s = 1 : a === "admin_adjust" ? s = e.direction === "out" ? 1 : -1 : s = -1;
     let o = a === "bonus" && e.ref === "checkin" ? "\u099A\u09C7\u0995-\u0987\u09A8" : a === "bonus" && e.ref === "wheel" ? "\u09B2\u09BE\u0995\u09BF \u099A\u09BE\u0995\u09BE" : ld[a];
-    return { t: Km(e), ty: a, label: o, u: t || "", uid: e.uid, a: Pe(n), s, note: a === "deposit" ? String(e.note || "") : a === "bonus" ? String(e.note || "").slice(0, 40) : "" };
+    return { t: Km(e), ty: a, label: o, u: t || "", uid: e.uid, a: Le(n), s, note: a === "deposit" ? String(e.note || "") : a === "bonus" ? String(e.note || "").slice(0, 40) : "" };
   }
   async function Qm(e, t) {
     let a = Hm(e), n = a + nr, s = /* @__PURE__ */ new Map(), o = await fe.sql.unsafe(`select id, data from public.docs where collection = 'transactions' and data->>'type' not in (${Wm.map((d) => `'${d}'`).join(",")}, 'game_day') and ${Ue("createdAt")} >= $1 and ${Ue("createdAt")} < $2 order by ${Ue("createdAt")} limit 5000`, [a, n]), r = {}, i = [...new Set(o.map((d) => d.data.uid))].filter(Boolean);
@@ -4246,7 +4246,7 @@ var Ss = I((Ca) => {
     }
     return { lines: [...s.values()].sort((d, u) => d.t - u.t), fromArchive: c };
   }
-  Ca.adminBookDay = ar({ region: ks, timeoutSeconds: 120 }, async (e) => {
+  Ia.adminBookDay = ar({ region: ks, timeoutSeconds: 120 }, async (e) => {
     hn.requireRole(e, sr);
     let t = String((e.data || {}).day || "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) throw hn.bad("Invalid day.");
@@ -4254,11 +4254,11 @@ var Ss = I((Ca) => {
     let [a] = await fe.sql`select data from public.docs where path = ${"books/d_" + t}`, n = or().__archive, { lines: s, fromArchive: o } = await Qm(t, n && n.moneyOfDay), [r] = await fe.sql`select min(id) as d from public.docs where collection = 'books' and id like 'd\\_%'`;
     return { day: t, book: tr(a ? a.data : {}), lines: s.slice(0, 3e3), more: s.length > 3e3, count: s.length, fromArchive: o, firstDay: r.d ? r.d.slice(2) : null };
   });
-  Ca.__books = { rollup: _s, dayKey: gn, txEffect: pd, upToNow: hd, mergeDocs: wd, add: yn };
+  Ia.__books = { rollup: _s, dayKey: gn, txEffect: pd, upToNow: hd, mergeDocs: wd, add: yn };
 });
 
 // src/archive.js
-var or = I((ze) => {
+var or = C((ze) => {
   "use strict";
   var An = ve("zlib"), { onCall: xt } = z(), { onSchedule: gd } = ua(), Ee = x(), Ge = ha().helpers, { db: ee, HttpsError: Ea, REGION: lt } = Ee, ie = null;
   try {
@@ -4285,7 +4285,7 @@ var or = I((ze) => {
       backup: t.backup !== !1
     };
   }
-  async function Is(e, t) {
+  async function Cs(e, t) {
     let a = await Ge.presign("PUT", e, { expires: 300, contentType: "application/gzip" }), n = await rr.fetch(a, { method: "PUT", headers: { "content-type": "application/gzip" }, body: t });
     if (!n.ok) throw new Error("upload failed " + n.status);
     let s = await Ge.headObject(e);
@@ -4325,7 +4325,7 @@ var or = I((ze) => {
       }), i = An.gzipSync(Buffer.from(r.join(`
 `) + `
 `, "utf8")), c = `archive/rounds/${s}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jsonl.gz`;
-      await Is(c, i);
+      await Cs(c, i);
       let d = /* @__PURE__ */ new Map();
       o.forEach((l) => {
         let f = l.data, p = String(f.note || "").replace(/ \(free spin\)$| bet cancelled$| win cancelled$/, ""), w = [f.uid, p, f.bucket || "main", f.direction === "out" ? "out" : "in"].join("|"), h = d.get(w) || { uid: f.uid, g: p, b: f.bucket || "main", d: f.direction === "out" ? "out" : "in", a: 0, n: 0 };
@@ -4370,7 +4370,7 @@ var or = I((ze) => {
       let o = An.gzipSync(Buffer.from(s.map((c) => JSON.stringify({ c: "ag", id: c.id, ...c.data })).join(`
 `) + `
 `, "utf8")), r = `archive/rounds/${n}/${Date.now()}-ag-${Math.random().toString(36).slice(2, 7)}.jsonl.gz`;
-      await Is(r, o);
+      await Cs(r, o);
       let i = s.map((c) => c.path);
       for (let c = 0; c < i.length; c += 5e3) await ie.sql`delete from public.docs where path = any(${i.slice(c, c + 5e3)})`;
       await ir(n, { key: r, ag: s.length, bytes: o.length });
@@ -4409,7 +4409,7 @@ var or = I((ze) => {
       let w = p.map(([_, y]) => JSON.stringify({ c: _, id: y.id, t: $s(y.data), u: u[y.data.uid] || y.data.username || "", d: y.data })), h = An.gzipSync(Buffer.from(w.join(`
 `) + `
 `, "utf8")), g = `archive/money/${f}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jsonl.gz`;
-      await Is(g, h);
+      await Cs(g, h);
       let T = /* @__PURE__ */ new Map();
       p.forEach(([_, y]) => {
         if (_ !== "tx" || !y.data.uid) return;
@@ -4463,7 +4463,7 @@ var or = I((ze) => {
       }
       o.end(), await i;
       let u = Buffer.concat(r), m = `backup/full/${n}-${Date.now().toString(36)}.jsonl.gz`;
-      await Is(m, u), await ee.doc(`backups/${n}`).set({ day: n, key: m, rows: d, bytes: u.length, at: Date.now(), by: e, ms: Date.now() - s });
+      await Cs(m, u), await ee.doc(`backups/${n}`).set({ day: n, key: m, rows: d, bytes: u.length, at: Date.now(), by: e, ms: Date.now() - s });
       let l = (await ee.collection("backups").get()).docs.map((p) => ({ id: p.id, ...p.data() })).sort((p, w) => p.id < w.id ? 1 : -1);
       for (let p of l.slice(a.backupKeep))
         await Ge.deleteObject(p.key).catch(() => null), await ee.doc(`backups/${p.id}`).delete();
@@ -4644,16 +4644,16 @@ var or = I((ze) => {
 });
 
 // src/v43.js
-var Nd = I((_n, $d) => {
+var Nd = C((_n, $d) => {
   "use strict";
-  var { onCall: Cs } = z(), Se = x(), { db: kt, FieldValue: sf, HttpsError: kn, REGION: Es } = Se, mt = (e) => {
+  var { onCall: Is } = z(), Se = x(), { db: kt, FieldValue: sf, HttpsError: kn, REGION: Es } = Se, mt = (e) => {
     let t = Number(e);
     return Number.isFinite(t) ? t : 0;
   }, lr = (e, t, a, n) => {
     let s = Math.round(Number(e));
     return Number.isFinite(s) ? Math.min(a, Math.max(t, s)) : n;
   }, _d = (e) => new Date(e + 6 * 36e5).toISOString().slice(0, 10);
-  _n.lotterySeen = Cs({ region: Es }, async (e) => {
+  _n.lotterySeen = Is({ region: Es }, async (e) => {
     let t = Se.authUid(e), a = Se.str((e.data || {}).lotteryId, { max: 80, label: "Lottery" });
     if (!/^[A-Za-z0-9_-]+$/.test(a)) throw Se.bad("Invalid lottery.");
     let n = await kt.doc(`lotteries/${a}`).get();
@@ -4702,7 +4702,7 @@ var Nd = I((_n, $d) => {
       if (o -= e[r].weight, o <= 0) return r;
     return e.length - 1;
   }
-  _n.wheelState = Cs({ region: Es }, async (e) => {
+  _n.wheelState = Is({ region: Es }, async (e) => {
     let t = Se.authUid(e), [a, n, s] = await Promise.all([Td(), kt.doc(`users/${t}/private/wheel`).get(), vd(t)]), o = mr(a, n.exists ? n.data() : {}, s, Date.now());
     return {
       enabled: a.enabled,
@@ -4715,7 +4715,7 @@ var Nd = I((_n, $d) => {
       history: (n.exists && n.data().history || []).slice(0, 5)
     };
   });
-  _n.wheelSpin = Cs({ region: Es }, async (e) => {
+  _n.wheelSpin = Is({ region: Es }, async (e) => {
     await Ft().requireFeature("wheel");
     let t = Se.requireVerified(e), [a, n] = await Promise.all([vd(t), Td()]), s = null;
     return await kt.runTransaction(async (o) => {
@@ -4741,7 +4741,7 @@ var Nd = I((_n, $d) => {
       }, { merge: !0 }), s = { index: p, amount: h, label: w.label, spinsLeft: l.spinsLeft - 1, usedFree: f };
     }), { ok: !0, ...s };
   });
-  _n.profilePhotoSet = Cs({ region: Es }, async (e) => {
+  _n.profilePhotoSet = Is({ region: Es }, async (e) => {
     let t = Se.authUid(e), a = (e.data || {}).key, n = ha().helpers, s = kt.doc(`users/${t}`), o = await s.get();
     if (!o.exists) throw new kn("not-found", "User profile not found.");
     let r = o.data().photoKey || "";
@@ -4758,9 +4758,9 @@ var Nd = I((_n, $d) => {
 });
 
 // src/v48.js
-var Md = I((Dd) => {
+var Md = C((Dd) => {
   "use strict";
-  var { onCall: rf } = z(), Ed = x(), { db: Id, REGION: cf } = Ed, Cd = (e) => {
+  var { onCall: rf } = z(), Ed = x(), { db: Cd, REGION: cf } = Ed, Id = (e) => {
     let t = e.slice().sort((a, n) => a - n);
     return { min: t[0], mid: t[Math.floor(t.length / 2)], max: t[t.length - 1] };
   }, Ds = (e) => {
@@ -4772,20 +4772,20 @@ var Md = I((Dd) => {
   };
   Dd.adminSpeedProbe = rf({ region: cf, timeoutSeconds: 30 }, async (e) => {
     Ed.requireRole(e, ["super"]);
-    let t = Date.now(), a = Id.doc("settings/site"), n = [], s = [];
+    let t = Date.now(), a = Cd.doc("settings/site"), n = [], s = [];
     for (let o = 0; o < 5; o++) {
       let r = Date.now();
       await a.get(), n.push(Date.now() - r);
     }
     for (let o = 0; o < 4; o++) {
       let r = Date.now();
-      await Id.runTransaction(async (i) => {
+      await Cd.runTransaction(async (i) => {
         await i.get(a);
       }), s.push(Date.now() - r);
     }
     return {
-      read: Cd(n),
-      tx: Cd(s),
+      read: Id(n),
+      tx: Id(s),
       totalMs: Date.now() - t,
       at: Date.now(),
       region: Ds("SB_REGION") || Ds("DENO_REGION") || Ds("FUNCTION_REGION") || Ds("FLY_REGION") || null
@@ -4794,10 +4794,10 @@ var Md = I((Dd) => {
 });
 
 // src/index.js
-var ro = I((Le) => {
+var ro = C((Pe) => {
   "use strict";
   Object.assign(
-    Le,
+    Pe,
     vi(),
     qi(),
     Hi(),
@@ -4821,22 +4821,22 @@ var ro = I((Le) => {
     Md(),
     er()
   );
-  delete Le.ensureUserDoc;
-  delete Le.LOBBY;
-  delete Le.forceLogoutOne;
-  delete Le.helpers;
-  delete Le.__net;
-  delete Le.__archive;
-  delete Le.__books;
-  delete Le.__ctl;
-  delete Le.__tga;
-  delete Le.__faq;
-  delete Le.__v43;
-  delete Le.__v50;
+  delete Pe.ensureUserDoc;
+  delete Pe.LOBBY;
+  delete Pe.forceLogoutOne;
+  delete Pe.helpers;
+  delete Pe.__net;
+  delete Pe.__archive;
+  delete Pe.__books;
+  delete Pe.__ctl;
+  delete Pe.__tga;
+  delete Pe.__faq;
+  delete Pe.__v43;
+  delete Pe.__v50;
 });
 
 // supa/handler.js
-var Bd = I((fp, Ld) => {
+var Bd = C((fp, Pd) => {
   "use strict";
   var J = St(), { HttpsError: pr } = z(), df = {
     "invalid-argument": 400,
@@ -4992,7 +4992,7 @@ var Bd = I((fp, Ld) => {
       return mf(r);
     }
   }
-  function Pd(e) {
+  function Ld(e) {
     let t = String(J.env.ALLOWED_ORIGIN || "").split(",").map((n) => n.trim().replace(/\/+$/, "")).filter(Boolean);
     if (!t.length || t.includes("*")) return "*";
     let a = String(e || "").replace(/\/+$/, "");
@@ -5000,9 +5000,9 @@ var Bd = I((fp, Ld) => {
   }
   async function yf(e) {
     let t = await gf(e), a = t.headers || (t.headers = {});
-    return "access-control-allow-origin" in a && (a["access-control-allow-origin"] = Pd(Ud(e.headers).origin)), t;
+    return "access-control-allow-origin" in a && (a["access-control-allow-origin"] = Ld(Ud(e.headers).origin)), t;
   }
-  Ld.exports = { handle: yf, pickOrigin: Pd };
+  Pd.exports = { handle: yf, pickOrigin: Ld };
 });
 
 // supa/entry-deno.mjs
