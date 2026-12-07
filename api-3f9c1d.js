@@ -896,7 +896,7 @@ var ao = C((ae) => {
     await ii();
   });
   ae.lotteryAutoCheck = ke({ region: we }, async (e) => (S.authUid(e), { drawn: await ii() }));
-  var Pu = ["deposit", "withdraw", "account", "game", "other"], Bu = { deposit: "\u09A1\u09BF\u09AA\u09CB\u099C\u09BF\u099F", withdraw: "\u0989\u0987\u09A5\u09A1\u09CD\u09B0", account: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", game: "\u0997\u09C7\u09AE", other: "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF" }, ci = { fetch: (...e) => fetch(...e) };
+  var Pu = ["deposit", "withdraw", "account", "game", "other"], Bu = { deposit: "\u09A1\u09BF\u09AA\u09CB\u099C\u09BF\u099F", withdraw: "\u0989\u0987\u09A5\u09A1\u09CD\u09B0", account: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", game: "\u0997\u09C7\u09AE", other: "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF" }, ci = { fetch: (e, t = {}) => fetch(e, { signal: AbortSignal.timeout(8e3), ...t }) };
   async function Ht(e, t) {
     let a = pt().TELEGRAM_BOT_TOKEN;
     if (!a) return null;
@@ -1135,7 +1135,7 @@ ${m ? `\u{1F916} \u09AC\u099F FAQ \u09A5\u09C7\u0995\u09C7 \u0989\u09A4\u09CD\u0
 // src/tgadmin.js
 var ja = C((Wt) => {
   "use strict";
-  var { onCall: Ln } = z(), ot = x(), { db: Q, admin: pi, HttpsError: Kt, REGION: Pn } = ot, Ve = () => globalThis.__ENV || process.env, wi = { fetch: (...e) => fetch(...e) }, no = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, fi = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10), so = (e) => {
+  var { onCall: Ln } = z(), ot = x(), { db: Q, admin: pi, HttpsError: Kt, REGION: Pn } = ot, Ve = () => globalThis.__ENV || process.env, wi = { fetch: (e, t = {}) => fetch(e, { signal: AbortSignal.timeout(8e3), ...t }) }, no = (e) => Number.isFinite(Number(e)) ? Number(e) : 0, fi = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10), so = (e) => {
     let t = String(e || "");
     return t.length > 7 ? t.slice(0, 3) + "xxxx" + t.slice(-3) : t;
   }, On = (e) => "\u09F3" + Number(e || 0).toLocaleString("en-IN"), ce = (e) => String(e ?? "").replace(/[&<>]/g, (t) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[t]), ma = () => !!(Ve().TELEGRAM_ADMIN_BOT_TOKEN && Ve().TELEGRAM_ADMIN_CHAT_ID);
@@ -3971,7 +3971,7 @@ var er = C((na) => {
   });
   async function xm(e) {
     try {
-      let t = await cd.fetch(`https://rdap.org/domain/${encodeURIComponent(e)}`, { headers: { accept: "application/rdap+json" }, redirect: "follow" });
+      let t = await cd.fetch(`https://rdap.org/domain/${encodeURIComponent(e)}`, { headers: { accept: "application/rdap+json" }, redirect: "follow", signal: AbortSignal.timeout(6e3) });
       if (!t.ok) return 0;
       let n = ((await t.json()).events || []).find((o) => /expiration/i.test(o.eventAction || "")), s = n ? Date.parse(n.eventDate) : 0;
       return Number.isFinite(s) ? s : 0;
@@ -3983,7 +3983,7 @@ var er = C((na) => {
     let t = As().TELEGRAM_ALERT_BOT_TOKEN, a = As().TELEGRAM_ALERT_CHAT_ID;
     if (!t || !a) return !1;
     try {
-      let s = await (await cd.fetch(`https://api.telegram.org/bot${t}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: a, text: e, parse_mode: "HTML", disable_web_page_preview: !0 }) })).json();
+      let s = await (await cd.fetch(`https://api.telegram.org/bot${t}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: a, text: e, parse_mode: "HTML", disable_web_page_preview: !0 }), signal: AbortSignal.timeout(6e3) })).json();
       return !!(s && s.ok);
     } catch {
       return !1;
